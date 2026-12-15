@@ -47,6 +47,7 @@ export function resultEmail(i: {
   currentRetailer?: string | null;  // who they're with now, if they said or the bill showed
   lesson?: string | null;           // 8 Nov 2026: one line from their own bill (lib/billLesson)
   gas?: boolean;                    // 9 Nov 2026: a gas result (no default offer for gas; compared with a typical gas plan)
+  business?: boolean;               // Dec 2026: a small business result (business plans)
 }): Email {
   const worth = i.yearly >= WORTH_SWITCHING_PER_YEAR;
   const same = worth && FREE_SHOWS_NAMES && i.vsBill && sameRetailer(i.currentRetailer, i.retailer);
@@ -111,7 +112,7 @@ export function resultEmail(i: {
       regular: regularPrice("annual") ? fmtPrice(regularPrice("annual")!) : null,
       annual: v.annual, perWeek: v.perWeek, monthly: v.monthly,
       times: worth ? timesPrice(i.yearly) : null, saving: worth ? i.yearly : null,
-      ticks: ["Every plan re-checked against your bill, every morning", "Power and gas, one membership", "We never call, and we never switch you. Cancel any time."],
+      ticks: ["Every plan re-checked against your bill, every morning", i.business ? "Victoria's small business plans, one membership" : "Power and gas, one membership", "We never call, and we never switch you. Cancel any time."],
     })}
     ${note(`${esc(PRICE_CHANGE_CLAUSE)}`)}
     ${unsubscribe(i.unsubscribeUrl, "You're getting this because you asked for your result by email.")}`;

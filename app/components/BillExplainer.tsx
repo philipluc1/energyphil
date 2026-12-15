@@ -1,5 +1,5 @@
 import type { CurrentRates } from "@/lib/billExtraction";
-import { PLANS } from "@/lib/plans";
+import { PLANS, type PlanRow } from "@/lib/plans";
 import { AVERAGE_ANNUAL_KWH } from "@/lib/profileUsage";
 import Icon from "./Icon";
 import BillsByMonth, { BillPeriod } from "./BillsByMonth";
@@ -27,9 +27,9 @@ export interface BillFacts {
 }
 
 /** The best feed-in any plan on the network pays ($ a kWh). */
-function bestFit(distributor: string): number | null {
+function bestFit(distributor: string, plans: readonly PlanRow[] = PLANS): number | null {
   let best: number | null = null;
-  for (const p of PLANS) if (p[1] === distributor && p[10] !== null && p[10] > (best ?? 0)) best = p[10];
+  for (const p of plans) if (p[1] === distributor && p[10] !== null && p[10] > (best ?? 0)) best = p[10];
   return best;
 }
 
@@ -38,7 +38,7 @@ function bestFit(distributor: string): number | null {
  * be connected, what your solar earned, and where the money went. Built from
  * the numbers read off the bill (or typed), so it changes as they're fixed.
  */
-export default function BillExplainer({ f, uploadHref, member = false }: { f: BillFacts; uploadHref?: string; member?: boolean }) {
+export default function BillExplainer({ f, uploadHref, member = false, plans }: { f: BillFacts; uploadHref?: string; member?: boolean; plans?: readonly PlanRow[] }) {
   const r = f.rates;
   const general = f.anytime + f.peak + f.shoulder + f.offpeak;
   const used = general + f.cl;
@@ -67,7 +67,7 @@ export default function BillExplainer({ f, uploadHref, member = false }: { f: Bi
   const small = Math.abs(other) < Math.max(1, (f.total ?? 0) * 0.03);
   const total = f.total ?? parts;
   const perMonth = total !== null ? (total / f.days) * (365 / 12) : null;
-  const best = bestFit(f.distributor);
+  const best = bestFit(f.distributor, plans);
   const fitGap = best !== null && r?.solarFit != null && f.solarExportKwh > 0 ? (best - r.solarFit) * f.solarExportKwh : 0;
 
   const segs =

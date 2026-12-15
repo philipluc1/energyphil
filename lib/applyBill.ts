@@ -6,7 +6,9 @@ import { supabaseAdmin } from "./supabaseAdmin";
 import { billRowFrom } from "./billRows";
 import { saveBillRows } from "./saveBills";
 import { DISTRIBUTORS, bestPlan, type Distributor, type UsageInput } from "./plans";
-import { vdoBillForUsage } from "./profileUsage";
+import { vdoBillFor } from "./segment";
+import { plansFor } from "./businessPlans";
+import { segmentOfRow } from "./segmentStore";
 import { GAS_ZONES, bestGasPlan, gasBenchmark, type GasZone } from "./gasPlans";
 import fs from "node:fs";
 import path from "node:path";
@@ -142,16 +144,18 @@ export async function applyBillForMember(memberEmail: string, b: any): Promise<R
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
+  // Dec 2026: a small business member's bill is priced on business plans.
+  const segment = sub ? await segmentOfRow(supabaseAdmin, "subscribers", sub.id) : "home";
   // EV-only plans count only for members who told us they charge an EV.
-  const ev = !!sub?.home_profile && (sub.home_profile as { ev?: unknown }).ev === true;
-  const top = bestPlan(distributor, usage, { ev, currentRetailer: typeof b?.retailerName === "string" ? b.retailerName : null });
+  const ev = segment === "home" && !!sub?.home_profile && (sub.home_profile as { ev?: unknown }).ev === true;
+  const top = bestPlan(distributor, usage, { ev, currentRetailer: typeof b?.retailerName === "string" ? b.retailerName : null, plans: plansFor(segment) });
   if (!top) return reply({ ok: false, message: "No comparable plans for that bill." });
   const currentBill = num(b?.currentBill);
   // What they pay now: the bill total, or their own plan priced from the
   // rates on the bill. Never the default offer (that isn't their bill).
   const fromRates = costFromRates(cleanRates(b?.currentRates) as CurrentRates | null, usage);
   const ownTotal = currentBill ?? (fromRates.ok ? Math.round(fromRates.total * 100) / 100 : null);
-  const reference = ownTotal ?? vdoBillForUsage(distributor, usage);
+  const reference = ownTotal ?? vdoBillFor(segment, distributor, usage);
 
   if (sub) {
     const { error } = await supabaseAdmin

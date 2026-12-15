@@ -7,7 +7,8 @@ import { DISTRIBUTORS, computeBill, rankPlans, topOpen, type Distributor } from 
 import { currentPricer, forecastYear } from "@/lib/homeInsights";
 import { marketActivity } from "@/lib/marketActivity";
 import { MONTH_NAMES, type HomeProfile } from "@/lib/profileUsage";
-import { usageOrAverage, vdoBillForUsage } from "@/lib/profileUsage";
+import { asSegment, usageOrAverageFor, vdoBillFor } from "@/lib/segment";
+import { plansFor } from "@/lib/businessPlans";
 import { emailConfigured, sendEmail } from "@/lib/email";
 import { SRC_COOKIE, sourceValue } from "@/lib/attribution";
 
@@ -37,8 +38,11 @@ export async function POST(req: NextRequest) {
   if ((count ?? 0) >= 5) return NextResponse.json({ ok: false, message: "We've already saved this. Check your inbox." }, { status: 429 });
 
   const hasSolar = b?.hasSolar === true;
-  // Not enough usage sent? Use the average Victorian home, as the page does.
-  const { usage, average } = usageOrAverage({
+  // Dec 2026: a small business is priced on business plans.
+  const segment = asSegment(b?.segment);
+  const biz = segment === "business";
+  // Not enough usage sent? Use the average Victorian home (or small business), as the page does.
+  const { usage, average } = usageOrAverageFor(segment, {
     days,
     peak: num(b?.peak, 100000),
     shoulder: num(b?.shoulder, 100000),
@@ -48,13 +52,13 @@ export async function POST(req: NextRequest) {
     solarExportKwh: hasSolar ? num(b?.solarExportKwh, 100000) : 0,
   });
   const profile = b?.homeProfile && typeof b.homeProfile === "object" ? b.homeProfile : null;
-  const ev = (profile as { ev?: unknown } | null)?.ev === true;
+  const ev = !biz && (profile as { ev?: unknown } | null)?.ev === true;
   // Ranked the same way as the results page (their retailer counts for "existing customers" offers).
   const currentRetailer = str(b?.currentRetailer, 80);
-  const ranked = rankPlans(distributor, usage, { ev, hasSolar, currentRetailer });
+  const ranked = rankPlans(distributor, usage, { ev, hasSolar, currentRetailer, plans: plansFor(segment) });
   const top = topOpen(ranked) ?? null;
   const bill = num(b?.currentBill, 20000);
-  const bench = bill > 0 && !average ? bill : vdoBillForUsage(distributor, usage);
+  const bench = bill > 0 && !average ? bill : vdoBillFor(segment, distributor, usage);
   const save = top ? bench - top.total : null;
 
   const row = {
@@ -80,14 +84,14 @@ export async function POST(req: NextRequest) {
     postcode: /^\d{4}$/.test(String(b?.postcode ?? "")) ? String(b.postcode) : null,
     has_solar: hasSolar,
     solar_export_kwh: hasSolar ? usage.solarExportKwh : null,
-    home_profile: profile,
+    home_profile: biz ? null : profile,
   };
   // Where they came from (partner, referral or campaign), if we know.
   const source = sourceValue(req.cookies.get(SRC_COOKIE)?.value);
-  const withSource: Record<string, unknown> = source ? { ...row, source } : row;
+  const withSource: Record<string, unknown> = { ...row, ...(source ? { source } : {}), ...(biz ? { segment } : {}) };
   let { data: inserted, error } = await supabaseAdmin.from("leads").insert(withSource).select("id").single();
-  // Database not upgraded yet (schema.sql not re-run): save without the source.
-  if (error && source && /source|schema cache/i.test(error.message)) {
+  // Database not upgraded yet (schema.sql not re-run): save without the source and segment.
+  if (error && (source || biz) && /source|segment|column|schema cache/i.test(error.message)) {
     ({ data: inserted, error } = await supabaseAdmin.from("leads").insert(row).select("id").single());
   }
   if (error) {
@@ -107,10 +111,11 @@ export async function POST(req: NextRequest) {
       .slice(0, 4)
       .map((m) => ({ retailer: m.plan[0], year: m.total * perYear }));
     const kwh = usage.peak + usage.shoulder + usage.offpeak + usage.anytime + usage.cl;
-    const market = marketActivity({ network: distributor, days: 30 });
+    const market = biz ? null : marketActivity({ network: distributor, days: 30 });
     // The year ahead, for the dashboard preview. Never blocks the email.
     let year: { label: string; best: number; now: number }[] | undefined;
-    try {
+    // The month-by-month forecast follows a home's seasons: not for a business.
+    if (!biz) try {
       const f = forecastYear({
         base: usage,
         profile: profile as HomeProfile | null,
@@ -132,9 +137,10 @@ export async function POST(req: NextRequest) {
       runnersUp,
       usageLine: average ? null : `${Math.round(kwh).toLocaleString("en-AU")} kWh over ${days} days (${(kwh / days).toFixed(1)} kWh a day)`,
       network: distributor,
-      marketChanges: market.ready ? market.newOffers + market.priceChanges : 0,
+      marketChanges: market?.ready ? market.newOffers + market.priceChanges : 0,
       year,
       currentRetailer,
+      business: biz,
       lesson: average ? null : billLesson({
         fuel: "electricity", days, usage: kwh, total: bill > 0 ? bill : null,
         supplyPerDay: num(b?.supplyPerDay, 5) || null,

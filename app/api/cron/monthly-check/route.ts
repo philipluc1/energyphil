@@ -4,6 +4,7 @@ import { melbourneDay } from "@/lib/switchReminder";
 import { activeRowsToEmail } from "@/lib/oneMemberPerEmail";
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { businessIds } from "@/lib/segmentStore";
 import { sendEmail, emailConfigured, sendHealthEmail } from "@/lib/email";
 import { ratesFromJson } from "@/lib/billReconcile";
 import type { CurrentRates } from "@/lib/billExtraction";
@@ -121,8 +122,10 @@ export async function GET(req: NextRequest) {
   let errors = 0;
   // One email per address, from the newest active membership (2 Nov 2026).
   const keep = await activeRowsToEmail(supabaseAdmin);
+  // Small business members (Dec 2026), loaded separately so an older database still works.
+  const biz = await businessIds(supabaseAdmin, "subscribers");
   for (const raw of (data ?? []) as Row[]) {
-    const sub = withGasReference(raw); // 8 Nov 2026: gas yardstick from the bill's rates
+    const sub = { ...withGasReference(raw), segment: biz.has(raw.id) ? "business" : "home" }; // 8 Nov 2026: gas yardstick from the bill's rates
     if (keep && !keep.has(sub.id)) continue;
     try {
       // Worked out and written once, in lib/memberSummary.ts (the dashboard's "Email me my results" uses the same).

@@ -47,7 +47,7 @@ export interface IssueInput {
   worthPerYear: number;
   money?: BillMoney | null;
   /** Today's plans on the member's network (for "dearer than anything on sale"). */
-  plans?: PlanRow[];
+  plans?: readonly PlanRow[];
 }
 
 export interface BillIssue {
@@ -107,7 +107,7 @@ export function chargesFromRates(m: BillMoney): number | null {
 }
 
 /** The dearest supply and single usage rate on sale on a network today (market and standing offers). */
-export function dearestOnSale(plans: PlanRow[], distributor: string): { supply: number; anytime: number | null; peak: number | null } | null {
+export function dearestOnSale(plans: readonly PlanRow[], distributor: string): { supply: number; anytime: number | null; peak: number | null } | null {
   let supply = 0, anytime: number | null = null, peak: number | null = null;
   let n = 0;
   for (const p of plans) {

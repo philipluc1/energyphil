@@ -16,6 +16,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { DASH_COOKIE, dashCookieValid } from "@/lib/dashAuth";
 import { schemaHealth } from "@/lib/schemaHealth";
+import { businessIds } from "@/lib/segmentStore";
 import OwnerAnalytics from "./OwnerAnalytics";
 import { atRisk, breakEvenPerMember, channelPayback, funnelWeeks, growthSeries, mrrTrend, periodKeys, planVsActual, priceMix, readsByMonth, renewalsAhead, valueDelivered, type MemberDetail, type SpendRow } from "@/lib/ownerAnalytics";
 import { BASE_TARGETS, PLAN_SOURCE } from "@/lib/planTargets";
@@ -157,6 +158,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // used to drop fields on save without a word).
   const health = await schemaHealth(db);
   const behind = health.missingColumns.length + health.missingTables.length > 0;
+  // Dec 2026: how many members and saved checks are small businesses.
+  const bizSubs = await businessIds(db, "subscribers");
+  const bizLeads = await businessIds(db, "leads");
+  const bizActive = allMembers.filter((m) => bizSubs.has(m.id) && m.status === "active").length;
+  const bizEver = allMembers.filter((m) => bizSubs.has(m.id)).length;
   return (
     <DashboardCharts stats={stats} subscriberStats={subscriberStats} funnel={funnel} filters={f} leadState={leadState}
       top={<>
@@ -169,6 +175,20 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </div>
         )}
         <VisitorsSection report={pv.error ? null : visitReport(views, checkSids)} time={time} live={live} periodLabel={periodLabel} missing={visitsMissing} />
+        <div className={styles.sectionHeader}>
+          <span className={styles.sectionTitle}>Small business</span>
+          <span className={styles.sectionNote}>Business electricity, live from 7 Dec 2026 (all time)</span>
+        </div>
+        <div className={styles.statRow}>
+          <div className={styles.statCard}>
+            <div className={styles.statValue}>{bizActive}</div>
+            <div className={styles.statLabel}>Business members today ({bizEver} ever joined)</div>
+          </div>
+          <div className={styles.statCard}>
+            <div className={styles.statValue}>{bizLeads.size}</div>
+            <div className={styles.statLabel}>Business free checks saved with an email</div>
+          </div>
+        </div>
       </>}>
       <OwnerAnalytics {...owner} />
       <GrowthSections

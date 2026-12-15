@@ -8,6 +8,8 @@ import type { CurrentRates } from "./billExtraction";
 import type { Distributor } from "./plans";
 import { MONTHLY_SUMMARY_EXTRAS, summaryFacts, type SummaryFacts } from "./monthlySummary";
 import { DEFAULT_PROFILE, type HomeProfile } from "./profileUsage";
+import { asSegment } from "./segment";
+import { plansFor } from "./businessPlans";
 
 // A member's results, worked out and written as the monthly summary email
 // (2 Nov 2026). Used by the monthly cron and by "Email me my results" on the
@@ -38,6 +40,8 @@ export interface SummaryMember {
   last_notified_plan_name?: string | null;
   baseline_retailer?: string | null;
   baseline_plan_name?: string | null;
+  /** Dec 2026: "business" for a small business member (priced on business plans). */
+  segment?: string | null;
 }
 
 export interface SummaryExtras {
@@ -72,21 +76,24 @@ export function memberSummary(sub: SummaryMember, x: SummaryExtras, origin: stri
     solarExportKwh: sub.solar_export_kwh ?? 0,
     demandKw: sub.demand_kw ?? null,
     ev: hasEv(sub.home_profile),
+    segment: asSegment(sub.segment),
   };
+  const biz = watch.segment === "business";
   // The same pick the dashboard and the daily alerts show (lib/stickyPick.ts).
   const best = computePick(watch, { retailer: sub.last_notified_retailer ?? sub.baseline_retailer ?? null, plan: sub.last_notified_plan_name ?? sub.baseline_plan_name ?? null });
   // The bill total only when it fits the usage on file (else their rates on
   // that usage, or the default offer). Switched? The plan they're on now.
-  const moved = sub.switched_at ? switchedPlanNow(sub.switched_to ?? null, watch.distributor, { days, peak: watch.peak, shoulder: watch.shoulder, offpeak: watch.offpeak, anytime: watch.anytime, cl: watch.cl, solarExportKwh: watch.solarExportKwh }) : null;
+  const moved = sub.switched_at ? switchedPlanNow(sub.switched_to ?? null, watch.distributor, { days, peak: watch.peak, shoulder: watch.shoulder, offpeak: watch.offpeak, anytime: watch.anytime, cl: watch.cl, solarExportKwh: watch.solarExportKwh }, plansFor(watch.segment)) : null;
   const ref = moved ? { total: moved.total, vsBill: true } : sub.reference_total !== null ? referenceForUsage(watch, sub.reference_total, x.rates) : sub.baseline_total !== null ? { total: sub.baseline_total, vsBill: false } : null;
   if (!best || !ref) return null;
   const reference = ref.total;
   const saving = reference - best.bestTotal;
   const monthName = now.toLocaleDateString("en-AU", { month: "long", timeZone: "UTC" });
-  const act = marketActivity({ network: sub.distributor, days: 31 });
+  // Market activity, the home extras and gas are about home plans: not in a business member's email.
+  const act = biz ? null : marketActivity({ network: sub.distributor, days: 31 });
   // The extra sections never stop the email: if anything fails, the short check.
   let facts: SummaryFacts | null = null;
-  if (MONTHLY_SUMMARY_EXTRAS && !best.average) {
+  if (MONTHLY_SUMMARY_EXTRAS && !best.average && !biz) {
     try {
       facts = summaryFacts({
         network: watch.distributor,
@@ -114,9 +121,9 @@ export function memberSummary(sub: SummaryMember, x: SummaryExtras, origin: stri
     planName: best.bestPlanName,
     yearly: (saving * 365) / days,
     unsubscribeUrl: `${origin}/api/unsubscribe?type=subscriber&id=${sub.id}`,
-    gas: gasSummary(sub),
-    activity: act.ready ? activityWords(act) || null : null,
-    activityCount: act.ready ? act.newOffers + act.priceChanges : null,
+    gas: biz ? null : gasSummary(sub),
+    activity: act?.ready ? activityWords(act) || null : null,
+    activityCount: act?.ready ? act.newOffers + act.priceChanges : null,
     facts,
     customerName: x.name,
     nearTies: best.nearTies,

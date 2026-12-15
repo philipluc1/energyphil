@@ -19,6 +19,8 @@ import { computeBest, gasAlertDecision, isMeaningfullyCheaper, priceOfPlan, refe
 import { withGasReference } from "@/lib/gasReference";
 import { ratesFromJson } from "@/lib/billReconcile";
 import { switchedPlanNow } from "@/lib/switched";
+import { businessIds } from "@/lib/segmentStore";
+import { plansFor } from "@/lib/businessPlans";
 import type { CurrentRates } from "@/lib/billExtraction";
 import { offerDates } from "@/lib/planTerms";
 import type { Distributor } from "@/lib/plans";
@@ -170,6 +172,11 @@ export async function GET(req: NextRequest) {
       }
   }
 
+  // Small business members and leads (Dec 2026): priced on business plans. Loaded separately too.
+  const bizSubs = await businessIds(supabaseAdmin, "subscribers");
+  const bizLeads = await businessIds(supabaseAdmin, "leads");
+  const segOf = (set: Set<string>, id: string) => (set.has(id) ? ("business" as const) : ("home" as const));
+
   // One email per address, from the newest active membership (2 Nov 2026).
   const keep = await activeRowsToEmail(supabaseAdmin);
   const skip = (id: string) => !!keep && !keep.has(id);
@@ -187,6 +194,7 @@ export async function GET(req: NextRequest) {
         solarExportKwh: sub.solar_export_kwh ?? 0,
         demandKw: sub.demand_kw ?? null,
         ev: hasEv(sub.home_profile),
+        segment: segOf(bizSubs, sub.id),
       };
       const best = computeBest(profile);
       if (!best) continue;
@@ -310,6 +318,7 @@ export async function GET(req: NextRequest) {
         cl: lead.controlled_load_kwh ?? 0,
         solarExportKwh: lead.solar_export_kwh ?? 0,
         ev: hasEv(lead.home_profile),
+        segment: segOf(bizLeads, lead.id),
       });
       if (!best) continue;
 
@@ -383,6 +392,7 @@ export async function GET(req: NextRequest) {
             solarExportKwh: sub.solar_export_kwh ?? 0,
         demandKw: sub.demand_kw ?? null,
             ev: hasEv(sub.home_profile),
+            segment: segOf(bizSubs, sub.id),
           }
         : null;
       const best = watch ? computeBest(watch) : null;
@@ -390,7 +400,7 @@ export async function GET(req: NextRequest) {
       const days = sub.billing_days ?? 91;
       // Against the bill only when the bill total fits the usage on file.
       // Switched? Against the plan they're on now, not the old bill.
-      const moved = watch && sub.switched_at ? switchedPlanNow(sub.switched_to, watch.distributor, { days: watch.billingDays, peak: watch.peak, shoulder: watch.shoulder, offpeak: watch.offpeak, anytime: watch.anytime, cl: watch.cl, solarExportKwh: watch.solarExportKwh }) : null;
+      const moved = watch && sub.switched_at ? switchedPlanNow(sub.switched_to, watch.distributor, { days: watch.billingDays, peak: watch.peak, shoulder: watch.shoulder, offpeak: watch.offpeak, anytime: watch.anytime, cl: watch.cl, solarExportKwh: watch.solarExportKwh }, plansFor(watch.segment)) : null;
       const ref = moved ? { total: moved.total, vsBill: true } : watch && sub.reference_total ? referenceForUsage(watch, sub.reference_total, ratesOf.get(sub.id) ?? null) : null;
       const yearly = best && ref?.vsBill && !best.average ? ((ref.total - best.bestTotal) * 365) / days : null;
       const e = dealEnding({

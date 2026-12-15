@@ -1,6 +1,7 @@
 import "server-only";
 import { Distributor, rankPlans, topOpen, type UsageInput } from "@/lib/plans";
-import { usageOrAverage, vdoBillForUsage } from "@/lib/profileUsage";
+import { usageOrAverageFor, vdoBillFor, type Segment } from "@/lib/segment";
+import { plansFor } from "@/lib/businessPlans";
 import { reconcileBill } from "@/lib/billReconcile";
 import type { CurrentRates } from "@/lib/billExtraction";
 import { stickyPick, type PickReason } from "@/lib/stickyPick";
@@ -22,6 +23,8 @@ export interface WatchProfile {
   demandKw?: number | null;
   /** Charges an EV at home (only then are EV-only plans considered). */
   ev?: boolean;
+  /** Dec 2026: a small business member is priced on business plans. */
+  segment?: Segment;
 }
 
 export interface WatchResult {
@@ -36,7 +39,7 @@ export interface WatchResult {
 /** The member's usage, or the average Victorian home (4,000 kWh a year) when
  *  there isn't enough on file: the same rule as the dashboard. */
 function watchUsage(profile: WatchProfile): { usage: UsageInput; average: boolean } {
-  return usageOrAverage({
+  return usageOrAverageFor(profile.segment, {
     days: profile.billingDays,
     peak: profile.peak,
     shoulder: profile.shoulder,
@@ -56,15 +59,15 @@ function watchUsage(profile: WatchProfile): { usage: UsageInput; average: boolea
  */
 export function referenceForUsage(profile: WatchProfile, referenceTotal: number | null, rates: CurrentRates | null): { total: number; vsBill: boolean } {
   const { usage, average } = watchUsage(profile);
-  const vdo = vdoBillForUsage(profile.distributor, usage);
+  const vdo = vdoBillFor(profile.segment ?? "home", profile.distributor, usage);
   if (average) return { total: vdo, vsBill: false };
-  const r = reconcileBill({ billTotal: referenceTotal, rates, usage, distributor: profile.distributor });
+  const r = reconcileBill({ billTotal: referenceTotal, rates, usage, distributor: profile.distributor, business: profile.segment === "business" });
   return r.you !== null ? { total: r.you, vsBill: true } : { total: vdo, vsBill: false };
 }
 
 export function computeBest(profile: WatchProfile): WatchResult | null {
   const { usage, average } = watchUsage(profile);
-  const top = topOpen(rankPlans(profile.distributor, usage, { ev: profile.ev === true }));
+  const top = topOpen(rankPlans(profile.distributor, usage, { ev: profile.ev === true, plans: plansFor(profile.segment) }));
   if (!top) return null;
   return { bestTotal: top.total, bestRetailer: top.plan[0], bestPlanName: top.plan[2], average };
 }
@@ -73,7 +76,7 @@ export function computeBest(profile: WatchProfile): WatchResult | null {
  *  threshold of today's cheapest, else the cheapest. Plus near-equal retailers. */
 export function computePick(profile: WatchProfile, stored: { retailer: string | null; plan: string | null } | null): (WatchResult & { reason: PickReason; nearTies: string[]; cheapestRetailer: string }) | null {
   const { usage, average } = watchUsage(profile);
-  const sp = stickyPick(rankPlans(profile.distributor, usage, { ev: profile.ev === true }), stored, profile.billingDays > 0 ? profile.billingDays : 91);
+  const sp = stickyPick(rankPlans(profile.distributor, usage, { ev: profile.ev === true, plans: plansFor(profile.segment) }), stored, profile.billingDays > 0 ? profile.billingDays : 91);
   if (!sp) return null;
   return {
     bestTotal: sp.pick.total,
@@ -91,7 +94,7 @@ export function computePick(profile: WatchProfile, stored: { retailer: string | 
  *  last recommended, so a retailer raising that plan's prices is noticed. */
 export function priceOfPlan(profile: WatchProfile, retailer: string | null, planName: string | null): number | null {
   if (!retailer || !planName) return null;
-  const match = rankPlans(profile.distributor, watchUsage(profile).usage, { ev: true }).find((m) => m.plan[0] === retailer && m.plan[2] === planName);
+  const match = rankPlans(profile.distributor, watchUsage(profile).usage, { ev: true, plans: plansFor(profile.segment) }).find((m) => m.plan[0] === retailer && m.plan[2] === planName);
   return match ? match.total : null;
 }
 

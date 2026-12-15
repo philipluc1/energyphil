@@ -17,13 +17,13 @@ export default function SiteHeader({ active, still = false }: { active: "home" |
           {/* 6 Nov 2026: the new logo, animated once per visit. */}
           <span className={styles.brandLogo}><Wordmark animate={!still} /></span>
         </Link>
-        {/* Who it's for (1 Nov 2026): homes today, businesses coming. */}
+        {/* Who it's for (1 Nov 2026): homes and, from Dec 2026, small businesses. */}
         <nav className={styles.audience} aria-label="Who it's for">
           <Link href="/" className={biz ? styles.audBtn : styles.audOn} aria-current={biz ? undefined : "page"}>
             <span className={styles.audLong}>Residential</span><span className={styles.audShort}>Home</span>
           </Link>
           <Link href="/business" className={biz ? styles.audOn : styles.audBtn} aria-current={biz ? "page" : undefined}>
-            Business <span className={styles.audSoon}>Soon</span>
+            Business
           </Link>
         </nav>
         {/* No "Home" link: the logo goes home. */}

@@ -17,7 +17,7 @@ const LINKS: { href: string; label: string; key: string; note?: string }[] = [
   { href: "/learn", label: "How it works", key: "learn" },
   { href: "/faq", label: "Questions", key: "faq" },
   { href: "/market", label: "Market changes", key: "market" },
-  { href: "/business", label: "Business", key: "business", note: "Soon" },
+  { href: "/business", label: "Business", key: "business" },
 ];
 
 export default function SiteMenu({ active }: { active: string }) {

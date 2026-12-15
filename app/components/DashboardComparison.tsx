@@ -7,14 +7,15 @@ import PriceAddsUp from "./PriceAddsUp";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
-import { RETAILER_COUNT, billDetail, rankPlans, topOpen, isEvFriendly, fmtRateCents, fmtRatePerDay, type Distributor, type UsageInput, type PlanRow } from "@/lib/plans";
+import { RETAILER_COUNT, billDetail, fuelOf, rankPlans, topOpen, isEvFriendly, fmtRateCents, fmtRatePerDay, type Distributor, type UsageInput, type PlanRow } from "@/lib/plans";
+import { BUSINESS_AVG_KWH, usageOrAverageFor, vdoBillFor, type Segment } from "@/lib/segment";
 import { describeOffer } from "@/lib/planExtras";
 import OfferTerms, { OfferChips } from "./OfferTerms";
 import { planPriceType, PRICE_TYPE_LABEL, PRICE_TYPE_HELP, type PriceType } from "@/lib/planTerms";
 import type { CurrentRates } from "@/lib/billExtraction";
 import SwitchReminder from "./SwitchReminder";
 import type { ResultsChartPalette } from "@/lib/dashThemes";
-import { AVERAGE_ANNUAL_KWH, usageOrAverage, vdoBillForUsage } from "@/lib/profileUsage";
+import { AVERAGE_ANNUAL_KWH } from "@/lib/profileUsage";
 import { RETAILER_LINKS } from "@/lib/retailerLinks";
 import { FREE_SHOWS_NAMES, WORTH_SWITCHING_PER_YEAR, OVERPRICED_PER_YEAR, OVERPRICED_SHARE } from "@/lib/dataPolicy";
 import { stickyPick } from "@/lib/stickyPick";
@@ -76,6 +77,9 @@ export interface ComparisonInput {
   /** 2 Nov 2026: the member's pick (the plan we last recommended). Kept until another plan
    *  beats it by the switching threshold, so every screen and email names the same plan. */
   pick?: { retailer: string | null; plan: string | null } | null;
+  /** Dec 2026: a small business member. Their plans (lib/businessPlans.ts) come with them. */
+  segment?: Segment;
+  plans?: readonly PlanRow[];
 }
 
 function chargeHelp(plan: PlanRow): string {
@@ -114,9 +118,9 @@ export interface ComparisonSummary {
 export function compute(input: ComparisonInput) {
   // Not enough usage on file (none, under a week, or under 1 kWh a day
   // without solar)? Use the average Victorian home, 4,000 kWh a year.
-  const { usage, average } = usageOrAverage({ days: input.days, peak: input.peak, shoulder: input.shoulder, offpeak: input.offpeak, anytime: input.anytime, cl: input.cl, solarExportKwh: input.solarExportKwh, demandKw: input.demandKw ?? null });
+  const { usage, average } = usageOrAverageFor(input.segment, { days: input.days, peak: input.peak, shoulder: input.shoulder, offpeak: input.offpeak, anytime: input.anytime, cl: input.cl, solarExportKwh: input.solarExportKwh, demandKw: input.demandKw ?? null });
   const household = { hasSolar: input.solarExportKwh > 0, currentRetailer: input.currentRetailer ?? null };
-  const matches = rankPlans(input.distributor, usage, { ev: input.ev === true, ...household });
+  const matches = rankPlans(input.distributor, usage, { ev: input.ev === true, ...household, plans: input.plans });
   // Our pick: the member's stored pick while it's within the switching threshold of
   // the cheapest, else the cheapest this household can get (lib/stickyPick.ts).
   const sp = input.days > 0 ? stickyPick(matches, input.pick ?? null, input.days) : null;
@@ -124,7 +128,7 @@ export function compute(input: ComparisonInput) {
   if (!top || input.days <= 0) return null;
   const cheapestPlan = sp?.cheapest ?? top;
   const nearTies = sp?.nearTies ?? [];
-  const offerFor = (p: PlanRow) => describeOffer("E", p[0], p[2], p[1], household);
+  const offerFor = (p: PlanRow) => describeOffer(fuelOf(p), p[0], p[2], p[1], household);
   const perYear = 365 / input.days;
   // A bill total for usage that thin can't be compared with the average home.
   // Otherwise the bill has to be for the same usage the plans are priced on:
@@ -134,11 +138,11 @@ export function compute(input: ComparisonInput) {
     ? null
     : input.billIsPriced && input.billTotal !== null && input.billTotal > 0
       ? { you: input.billTotal, basis: "bill" as const, mismatch: null }
-      : reconcileBill({ billTotal: input.billTotal, rates: input.currentRates ?? null, usage, distributor: input.distributor });
+      : reconcileBill({ billTotal: input.billTotal, rates: input.currentRates ?? null, usage, distributor: input.distributor, business: input.segment === "business" });
   const haveBill = !!rec && rec.you !== null;
   const mismatch = rec?.mismatch ?? null;
   const basis = rec?.basis ?? null;
-  const vdo = vdoBillForUsage(input.distributor, usage);
+  const vdo = vdoBillFor(input.segment ?? "home", input.distributor, usage);
   const you = haveBill ? (rec!.you as number) : vdo;
   const savingYear = Math.max(0, (you - top.total) * perYear);
   const cheapest = haveBill && savingYear < WORTH_SWITCHING_PER_YEAR;
@@ -171,7 +175,8 @@ export function billCheckFacts(input: ComparisonInput): BillCheckFacts | null {
     olderVersion: older && todays ? { planName: todays.plan[2], perMonth: (gap * (365 / 12)) / input.days, perYear: gap * c.perYear } : null,
     planIsCurrent: !!todays && !older,
     retailerBest: rb ? { planName: rb.plan[2], savingPerYear: (c.you - rb.total) * c.perYear, tariff: rb.plan[5] !== null ? "flat" : rb.plan[6] !== null ? "tou" : null } : null,
-    retailerCount: RETAILER_COUNT,
+    retailerCount: input.plans ? new Set(input.plans.map((p) => p[0])).size : RETAILER_COUNT,
+    plans: input.plans,
     worthPerYear: WORTH_SWITCHING_PER_YEAR,
     // Only a real bill's rates can be checked (not a plan we priced after a switch).
     money: input.billIsPriced
@@ -263,7 +268,9 @@ export function VerdictCard({ input, member }: Props) {
       </div>
       <p className={styles.fine}>
         {c.average
-          ? `Priced today for the average Victorian home (${AVERAGE_ANNUAL_KWH.toLocaleString("en-AU")} kWh a year), because we don't have enough of your usage yet.`
+          ? input.segment === "business"
+            ? `Priced today for the average small business (${BUSINESS_AVG_KWH.toLocaleString("en-AU")} kWh a year, 70% peak), because we don't have enough of your usage yet.`
+            : `Priced today for the average Victorian home (${AVERAGE_ANNUAL_KWH.toLocaleString("en-AU")} kWh a year), because we don't have enough of your usage yet.`
           : input.billIsPriced
             ? `Priced today for the plan you switched to, on the usage from your last bill (${days} days), shown a year.`
             : `Priced today from ${source === "bill" ? `your last bill (${days} days)` : "your answers"}, shown a year.`}
@@ -520,7 +527,9 @@ export function CompareSection({ input: billInput, member, profile = null }: Omi
                       : "Under the default offer."}
                 </>
               ) : c.average ? (
-                <>The average Victorian home: <b>{AVERAGE_ANNUAL_KWH.toLocaleString("en-AU")} kWh a year</b>, on the default offer. Upload a full bill for your own numbers.</>
+                input.segment === "business"
+                  ? <>The average small business: <b>{BUSINESS_AVG_KWH.toLocaleString("en-AU")} kWh a year</b>, on the small business default offer. Upload a full bill for your own numbers.</>
+                  : <>The average Victorian home: <b>{AVERAGE_ANNUAL_KWH.toLocaleString("en-AU")} kWh a year</b>, on the default offer. Upload a full bill for your own numbers.</>
               ) : (
                 <>The default offer at about <b>{Math.round(kwhPeriod).toLocaleString("en-AU")} kWh {perLabel}</b> ({kwhDay.toFixed(1)} kWh a day). Add your bill to compare against what you really pay.</>
               )
@@ -727,7 +736,7 @@ export function CompareSection({ input: billInput, member, profile = null }: Omi
         <details className={styles.legendBox}>
           <summary>What the columns and labels mean</summary>
           <div className={styles.legend}>
-          <span><b>vs default offer*</b>: each plan against the Victorian Default Offer for a standard home, the way retailers quote it: 4,000 kWh a year, with discounts for paying on time. Time-of-use plans are taken as 70% peak and 30% off-peak and compared with the time-of-use default offer; single-rate plans with the flat one. Minus (or &ldquo;below&rdquo;) is cheaper. Your own prices and savings use your bill.</span>
+          <span><b>vs default offer*</b>: each plan against the Victorian Default Offer for a standard {input.segment === "business" ? "small business (20,000 kWh a year, against the small business default offer)" : "home, the way retailers quote it: 4,000 kWh a year"}, with discounts for paying on time. Time-of-use plans are taken as 70% peak and 30% off-peak and compared with the time-of-use default offer; single-rate plans with the flat one. Minus (or &ldquo;below&rdquo;) is cheaper. Your own prices and savings use your bill.</span>
           <span><b>Labels</b>: ✓ green discounts are in the price (we assume you pay on time); blue ones (credits, other conditions) aren&apos;t; amber ! means who can get it is limited, or a fee to know about. Concessions aren&apos;t counted.</span>
           <span><b>Rates</b>: blank means one rate for every kWh. <b>Cheaper at night</b>: dearer late afternoon to evening, cheaper overnight.</span>
           <span><b>New</b> / <b>Updated</b>: the retailer launched the offer, or changed its rates or terms, in the last week.</span>

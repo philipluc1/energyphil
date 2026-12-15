@@ -6,14 +6,15 @@ import { findPlan } from "./pricingPlans";
 import { sendEmail } from "./email";
 import { welcomeEmail, type WelcomeEmailInput } from "./welcomeEmail";
 import { PLANS, VDO, type Distributor } from "./plans";
-import { vdoBillForUsage } from "./profileUsage";
+import { asSegment, vdoBillFor } from "./segment";
+import { BUSINESS_PLANS } from "./businessPlans";
 import { cleanReferralCode, sourceValue } from "./attribution";
 import { creditReferrer, newReferralCode } from "./referrals";
 import { stripe } from "./stripeClient";
 import { refundDuplicate } from "./membershipGuard";
 import { billRowFrom } from "./billRows";
 
-const KNOWN_RETAILERS = new Set(PLANS.map((p) => p[0]));
+const KNOWN_RETAILERS = new Set([...PLANS, ...BUSINESS_PLANS].map((p) => p[0]));
 
 function toNum(v: string | undefined): number | null {
   if (v === undefined || v === "") return null;
@@ -69,6 +70,8 @@ export async function createMembershipFromSession(session: Stripe.Checkout.Sessi
   const baselineTotal = plausible(toNum(md.baselineTotal));
   const referenceTotal = plausible(toNum(md.referenceTotal));
   const baselineRetailer = KNOWN_RETAILERS.has(md.baselineRetailer ?? "") ? (md.baselineRetailer as string) : null;
+  // Dec 2026: a small business member, priced on business plans from here on.
+  const segment = asSegment(md.segment);
   const core = {
     email,
     plan: plan.id,
@@ -112,6 +115,7 @@ export async function createMembershipFromSession(session: Stripe.Checkout.Sessi
     source: sourceValue(md.source),
     referred_by: cleanReferralCode(md.referredBy),
     referral_code: newReferralCode(),
+    segment,
   };
   // The free check rides along in full: if the database is missing a newer
   // optional column (schema.sql not re-run), drop just that column and keep
@@ -163,7 +167,7 @@ export async function createMembershipFromSession(session: Stripe.Checkout.Sessi
   // against the default offer for the same usage (as the check showed it).
   if (inserted && baselineTotal !== null && billingDays && billingDays > 0 && md.distributor && md.distributor in VDO) {
     const usage = { days: billingDays, peak: toNum(md.peak) ?? 0, shoulder: toNum(md.shoulder) ?? 0, offpeak: toNum(md.offpeak) ?? 0, anytime: toNum(md.anytime) ?? 0, cl: toNum(md.cl) ?? 0 };
-    const reference = referenceTotal ?? Math.round(vdoBillForUsage(md.distributor as Distributor, usage) * 100) / 100;
+    const reference = referenceTotal ?? Math.round(vdoBillFor(segment, md.distributor as Distributor, usage) * 100) / 100;
     const now = new Date();
     const month = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}-01`;
     const { error: checkErr } = await supabaseAdmin.from("bill_checks").upsert(
@@ -238,6 +242,7 @@ export function welcomeInputFromSession(session: Stripe.Checkout.Session, origin
     yearlySaving,
     fromBill: !!cleanBillCheck(parseJson(md.billCheck)),
     signInUrl,
+    business: md.segment === "business",
   };
 }
 
@@ -265,7 +270,8 @@ export function memberFieldsFromCheck(raw: unknown): Record<string, unknown> {
 
   if (typeof p.distributor === "string" && p.distributor in VDO) out.distributor = p.distributor;
   const days = n(p.billingDays, 367);
-  const kwh = ["peak", "shoulder", "offpeak", "anytime", "cl"].map((k) => n(p[k], 20000));
+  // Up to 200,000 kWh a bill: room for a business (Dec 2026).
+  const kwh = ["peak", "shoulder", "offpeak", "anytime", "cl"].map((k) => n(p[k], 200000));
   // Usage only as a set, and only when there's some.
   if (days && days >= 1 && kwh.every((x) => x !== null) && kwh.reduce((a, b) => a + (b ?? 0), 0) > 0) {
     out.billing_days = Math.round(days);
@@ -301,6 +307,8 @@ export function memberFieldsFromCheck(raw: unknown): Record<string, unknown> {
     if (v) out[col] = v;
   }
   if (typeof p.postcode === "string" && /^\d{4}$/.test(p.postcode)) out.postcode = p.postcode;
+  // Dec 2026: home or small business, as the check said.
+  if (p.segment === "business" || p.segment === "home") out.segment = p.segment;
   return out;
 }
 

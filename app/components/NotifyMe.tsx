@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import s from "./step1.module.css";
 
 /** "Tell me when you cover this": saves an email to the waitlist under a label (e.g. "Business"). */
-export default function NotifyMe({ label, postcode }: { label: "Business" | "Embedded network"; postcode?: string }) {
+export default function NotifyMe({ label, postcode }: { label: "Business" | "Business gas" | "Embedded network"; postcode?: string }) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "saving" | "done" | "error">("idle");
 

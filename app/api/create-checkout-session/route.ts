@@ -97,6 +97,8 @@ export async function POST(req: NextRequest) {
     nmi: /^[0-9A-Z]{10,11}$/.test(String(profile.nmi ?? "")) ? String(profile.nmi) : "",
     // The bill read in the check ends here: it becomes the first bar in their bill tracker.
     periodEnd: /^\d{4}-\d{2}-\d{2}$/.test(String(profile.periodEnd ?? "")) ? String(profile.periodEnd) : "",
+    // Dec 2026: "business" for a small business (priced on business plans).
+    segment: profile.segment === "business" ? "business" : "home",
   };
 
   // Where they came from (partner, a member's referral, an ad), from the

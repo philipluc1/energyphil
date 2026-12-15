@@ -167,7 +167,7 @@ export default function GasCheck() {
     // Utilo compares home plans: flag business and embedded-network gas bills.
     const flags: string[] = [];
     if (b.embeddedNetwork) flags.push("This bill looks like it's from an embedded network (gas supplied through your building). We can't compare those yet, so treat this result with care.");
-    if (b.accountType === "business" || b.demandCharge) flags.push("This looks like a business gas bill. Utilo compares home plans for now, so a result here could mislead.");
+    if (b.accountType === "business" || b.demandCharge) flags.push("This looks like a business gas bill. We compare home gas plans for now (business gas is coming; business electricity is checked already), so a result here could mislead.");
     setWarnings([...flags, ...w, ...(b.warnings ?? [])]);
     setFromPhoto(true);
     // 7 Nov 2026: a clean read goes straight to the result, like electricity; the

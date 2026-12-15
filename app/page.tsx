@@ -2,6 +2,8 @@ import { pageMeta } from "@/lib/seo";
 import { GAS_PLANS } from "@/lib/gasPlans";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import Image from "next/image";
+// 15 Dec 2026 (Phil's own photo): powerlines at sunset behind the navy intro. Upright, camera details removed.
+import heroPhoto from "@/public/images/hero/powerlines.jpg";
 import Link from "next/link";
 import { PLANS } from "@/lib/plans";
 import { ABOUT, hasFounderStory } from "@/lib/about";
@@ -90,6 +92,7 @@ export default function Home() {
         {/* 1. The intro (11 Nov 2026, Phil; full width 12 Nov): the animated logo, as in the logo video, then the two
             ways to start in the middle of the screen. Everything else is a scroll away. */}
         <section className={h.intro} aria-labelledby="home-h1">
+          <Image src={heroPhoto} alt="" fill priority placeholder="blur" sizes="100vw" className={h.introPhoto} />
           <div className={h.introInner}>
           <div className={h.introLogo}><Wordmark ink="#FFFFFF" animate="hero" /></div>
           <h1 id="home-h1" className={h.introH1}>
@@ -103,7 +106,7 @@ export default function Home() {
             </Link>
             {/* No bill to hand: the postcode, then a few questions. */}
             <div className={h.pcStart}><PostcodeStart /></div>
-            <p className={h.introFine}>Power or gas, photo or PDF. <b>Proudly Australian, here to help homes stop overpaying.</b></p>
+            <p className={h.introFine}>Power or gas, photo or PDF. <b>Proudly Australian, here to help homes and small businesses stop overpaying.</b> <Link href="/business" className={h.introBiz}>Business? Check business plans →</Link></p>
           </div>
           {/* 14 Nov 2026 (Phil): the live numbers, one slim row in the navy on phone and desktop. */}
           <ul className={h.liveRow} aria-label="Utilo today">

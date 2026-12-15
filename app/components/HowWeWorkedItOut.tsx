@@ -1,4 +1,4 @@
-import { VDO, billDetail, type Distributor, type PlanRow } from "@/lib/plans";
+import { BUSINESS_VDO, VDO, billDetail, isBusinessRow, type Distributor, type PlanRow } from "@/lib/plans";
 import type { EstimatedUsage, HomeProfile } from "@/lib/profileUsage";
 import styles from "./howworked.module.css";
 
@@ -63,7 +63,9 @@ export default function HowWeWorkedItOut({
     else lines.push({ label: "Solar credit", sum: "this plan doesn't publish a feed-in rate", amt: 0 });
   }
   const total = lines.reduce((s, l) => s + l.amt, 0);
-  const v = VDO[distributor];
+  // A business plan is set against the small business default offer (Dec 2026).
+  const biz = isBusinessRow(plan);
+  const v = biz ? { ...BUSINESS_VDO[distributor], cl: 0 } : VDO[distributor];
   const vdoLines = haveBill
     ? []
     : [
@@ -107,7 +109,7 @@ export default function HowWeWorkedItOut({
         <div className={styles.step}>
           <div className={styles.n}>3</div>
           <div>
-            <b>{haveBill ? "Your current bill" : "The default offer, for the same usage"}</b>
+            <b>{haveBill ? "Your current bill" : biz ? "The small business default offer, for the same usage" : "The default offer, for the same usage"}</b>
             {haveBill ? (
               <p>You entered <b>{$(bench)}</b> for this period.</p>
             ) : (

@@ -8,6 +8,7 @@ import { supabase, supabaseConfigured } from "@/lib/supabaseClient";
 import { findPlan, fmtPrice, PLUS_NAME, PLUS_SHORT, perWeekWords } from "@/lib/pricingPlans";
 import { accumulatedSavings, mergeChecks, monthlySavings, type SavedCheck } from "@/lib/savings";
 import { RETAILER_COUNT, findPlanRow } from "@/lib/plans";
+import { useBusinessPlans } from "@/lib/useBusinessPlans";
 import { switchedPlanNow } from "@/lib/switched";
 import SiteHeader from "../components/SiteHeader";
 import DashHeader from "../components/DashHeader";
@@ -132,6 +133,8 @@ interface SubscriberSummary {
   current_price_fixed_until?: string | null;
   discount_ends_at?: string | null;
   bill_check?: unknown;
+  /** Dec 2026: "business" for a small business member. */
+  segment?: string | null;
 }
 
 interface EpisodeRow {
@@ -363,7 +366,9 @@ export default function AccountPage() {
       const NEW_COLS = ", demand_kw, gas_current_retailer, gas_rates";
       const pick = (cols: string) =>
         supabase!.from("subscribers").select(cols).order("created_at", { ascending: false }).limit(1).maybeSingle();
-      let { data, error } = await pick(BASE_COLS + PRICING_COLS + NEW_COLS + ", bill_check");
+      // Dec 2026: segment (home or business) first; a database without it loads the rest.
+      let { data, error } = await pick(BASE_COLS + PRICING_COLS + NEW_COLS + ", bill_check, segment");
+      if (error && /column|schema cache/i.test(error.message ?? "")) ({ data, error } = await pick(BASE_COLS + PRICING_COLS + NEW_COLS + ", bill_check"));
       // Database without the newest columns yet? Load everything else.
       if (error && /column|schema cache/i.test(error.message ?? "")) ({ data, error } = await pick(BASE_COLS + PRICING_COLS + ", bill_check"));
       if (error && /column|schema cache/i.test(error.message ?? "")) ({ data, error } = await pick(BASE_COLS + PRICING_COLS));
@@ -499,10 +504,14 @@ export default function AccountPage() {
   // since this subscriber's last check, the breakdown reflects that rather
   // than a stale snapshot. Null means the plan name/retailer/network combo
   // we matched them to no longer appears (retired or renamed since).
+  // Dec 2026: a small business member's plans are the business plans (loaded for them only).
+  const isBiz = sub?.status === "active" && sub?.segment === "business";
+  const bizPlans = useBusinessPlans(isBiz);
+  const bizWait = isBiz && bizPlans === null;
   const tariffPlan = useMemo(() => {
     if (!sub?.baseline_retailer || !sub?.baseline_plan_name || !sub?.distributor) return null;
-    return findPlanRow(sub.baseline_retailer, sub.baseline_plan_name, sub.distributor);
-  }, [sub]);
+    return findPlanRow(sub.baseline_retailer, sub.baseline_plan_name, sub.distributor, isBiz ? bizPlans ?? [] : undefined);
+  }, [sub, isBiz, bizPlans]);
 
   const [tab, setTab] = useState<Tab>("compare");
   const narrow = useNarrow();
@@ -525,7 +534,9 @@ export default function AccountPage() {
   // The bill's own period first (2 Nov 2026), so "You now" is the dollar figure on their bill. No bill: a month.
   const [period, setPeriod] = useState<Period>("bill");
   // Which fuel the dashboard shows. #gas in the address opens gas.
-  const [fuel, setFuel] = useState<"elec" | "gas">(() => (typeof window !== "undefined" && /^#gas/.test(window.location.hash) ? "gas" : "elec"));
+  const [fuelPicked, setFuel] = useState<"elec" | "gas">(() => (typeof window !== "undefined" && /^#gas/.test(window.location.hash) ? "gas" : "elec"));
+  // A business member sees electricity only (business gas isn't compared yet).
+  const fuel = isBiz ? "elec" : fuelPicked;
   const [showSwitchForm, setShowSwitchForm] = useState(false);
   // Deal end dates (discount / benefit period, fixed price), editable on the Savings tab.
   const [dealForm, setDealForm] = useState<{ discount: string; fixed: string } | null>(null);
@@ -607,6 +618,9 @@ export default function AccountPage() {
   // One comparison input for the whole dashboard, so the verdict, the table
   // and the Savings tab always quote the same numbers.
   const cmpInput: ComparisonInput | null = useMemo(() => {
+    // A business member's plans are still loading: nothing to compare yet.
+    if (bizWait) return null;
+    const seg = isBiz ? { segment: "business" as const, plans: bizPlans ?? undefined } : {};
     if (isMember && sub!.distributor && sub!.billing_days) {
       // Any stored reference_total is a real bill (typed, read or priced from
       // their rates); without one we compare against the default offer.
@@ -619,7 +633,7 @@ export default function AccountPage() {
             days, peak: sub!.peak_kwh ?? 0, shoulder: sub!.shoulder_kwh ?? 0, offpeak: sub!.offpeak_kwh ?? 0, anytime: sub!.anytime_kwh ?? 0, cl: sub!.controlled_load_kwh ?? 0,
             solarExportKwh: sub!.has_solar ? sub!.solar_export_kwh ?? 0 : 0,
             demandKw: sub!.demand_kw ?? null,
-          })
+          }, isBiz ? bizPlans ?? [] : undefined)
         : null;
       if (moved) {
         return {
@@ -636,7 +650,8 @@ export default function AccountPage() {
           currentRates: moved.rates,
           currentPriceType: null,
           currentFixedUntil: null,
-          ev: (sub!.home_profile as { ev?: unknown } | null)?.ev === true,
+          ev: !isBiz && (sub!.home_profile as { ev?: unknown } | null)?.ev === true,
+          ...seg,
         };
       }
       return {
@@ -654,7 +669,8 @@ export default function AccountPage() {
         pick: { retailer: sub!.last_notified_retailer ?? sub!.baseline_retailer, plan: sub!.last_notified_plan_name ?? sub!.baseline_plan_name },
         currentPriceType: sub!.current_price_type === "fixed" || sub!.current_price_type === "variable" ? sub!.current_price_type : null,
         currentFixedUntil: sub!.current_price_fixed_until ?? null,
-        ev: (sub!.home_profile as { ev?: unknown } | null)?.ev === true,
+        ev: !isBiz && (sub!.home_profile as { ev?: unknown } | null)?.ev === true,
+        ...seg,
       };
     }
     if (!isMember && localCheck && localCheck.distributor && localCheck.billing_days) {
@@ -673,7 +689,7 @@ export default function AccountPage() {
       };
     }
     return null;
-  }, [isMember, sub, localCheck, latest, localPricing, localEv]);
+  }, [isMember, sub, localCheck, latest, localPricing, localEv, isBiz, bizPlans, bizWait]);
   const summary = useMemo(() => (cmpInput ? summariseComparison(cmpInput) : null), [cmpInput]);
   const dashCheck = isMember ? cleanBillCheck(sub?.bill_check) : localBillCheck;
   const dashCheckFacts = useMemo(() => (cmpInput ? billCheckFacts(cmpInput) : null), [cmpInput]);
@@ -691,7 +707,7 @@ export default function AccountPage() {
       const pt = sub.current_price_type === "fixed" || sub.current_price_type === "variable" ? sub.current_price_type : "unsure";
       const next: Record<string, unknown> = {
         ...prev,
-        distributor: sub.distributor, networkFrom: "manual", propertyType: "home", addressOk: true,
+        distributor: sub.distributor, networkFrom: "manual", propertyType: isBiz ? "business" : "home", addressOk: true,
         postcode: sub.postcode ?? "", suburb: sub.suburb ?? "", address: sub.address ?? "", customerName: sub.customer_name ?? "", nmiRaw: sub.nmi ?? "",
         days: sub.billing_days ?? 91, usageSource: "bill", mode: detailed ? "detailed" : "simple",
         anytime: sub.anytime_kwh ?? 0, peak: sub.peak_kwh ?? 0, shoulder: sub.shoulder_kwh ?? 0, offpeak: sub.offpeak_kwh ?? 0,
@@ -727,7 +743,8 @@ export default function AccountPage() {
     };
   })();
   // Market and Rewards are tabs only on narrow screens (wide ones show them as side cards).
-  const marketTabs = narrow && (fuel === "elec" ? !!cmpInput : gasDataReady);
+  // Market and Rewards follow home plans: not shown to a business member (Dec 2026).
+  const marketTabs = narrow && !isBiz && (fuel === "elec" ? !!cmpInput : gasDataReady);
   const shownTab: Tab = !marketTabs && (tab === "market" || tab === "rewards") ? "compare" : tab;
   const tabs: TabDef<Tab>[] = [
     { id: "compare", label: "Compare", icon: "scale", hint: "All plans, ranked" },
@@ -737,7 +754,9 @@ export default function AccountPage() {
           { id: "rewards", label: "Rewards", icon: "gift", hint: "Credits and perks" },
         ] as TabDef<Tab>[])
       : []),
-    { id: "home", label: narrow ? "Home" : "My home", icon: "home", hint: "Address and usage" },
+    isBiz
+      ? { id: "home", label: narrow ? "Business" : "My business", icon: "store", hint: "Address and usage" }
+      : { id: "home", label: narrow ? "Home" : "My home", icon: "home", hint: "Address and usage" },
     { id: "savings", label: "Savings", icon: "dollar", hint: "What you've saved", dot: isMember && !doneThisMonth },
     { id: "membership", label: isMember ? PLUS_SHORT : `Get ${PLUS_SHORT}`, icon: "bolt", hint: isMember ? "Plan and billing" : "Unlock everything" },
   ];
@@ -919,7 +938,7 @@ export default function AccountPage() {
     : null;
   // The plan to compare rates against: today's cheapest (as in the verdict), else the last match.
   const rateDist = isMember ? sub?.distributor ?? null : localCheck?.distributor ?? null;
-  const bestRow = (summary && rateDist ? findPlanRow(summary.bestRetailer, summary.bestPlan, rateDist) : null) ?? tariffPlan;
+  const bestRow = (summary && rateDist ? findPlanRow(summary.bestRetailer, summary.bestPlan, rateDist, isBiz ? bizPlans ?? [] : undefined) : null) ?? tariffPlan;
   // Free users don't see the cheapest plan's name (members do).
   const bestForRates = bestRow ? { plan: bestRow, label: isMember || FREE_SHOWS_NAMES ? bestRow[0] : "Cheapest plan", hideName: !isMember && !FREE_SHOWS_NAMES } : null;
   // The member's own day shape: their kWh a day, solar export, EV, and the
@@ -962,52 +981,60 @@ export default function AccountPage() {
       {/* 14 Nov 2026: on Compare, gas keeps just the market card beside it, like electricity (the year-ahead card sits with My home). */}
       {fuel === "gas" && (compareOnly ? (!marketTabs && <GasCards member={gasMember} only="marketCard" />) : marketTabs ? <GasCards member={gasMember} only="forecast" /> : <GasCards member={gasMember} noRewards={shownTab === "savings"} />)}
       {withPlan && fuel === "elec" && planData && <PlanAside d={planData} uploadHref={isMember ? "#read-bill" : "/check"} best={bestForRates} onEdit={editDetails} />}
-      {fuel === "elec" && !compareOnly && cmpInput && myShape && <MiddayCard input={cmpInput} shape={myShape.shape} evOvernight={myShape.evOvernight} profile={homeProfile} member={isMember} />}
-      {fuel === "elec" && !compareOnly && cmpInput && <ForecastCard input={cmpInput} profile={homeProfile} member={isMember} />}
+      {fuel === "elec" && !compareOnly && cmpInput && myShape && !isBiz && <MiddayCard input={cmpInput} shape={myShape.shape} evOvernight={myShape.evOvernight} profile={homeProfile} member={isMember} />}
+      {fuel === "elec" && !compareOnly && cmpInput && !isBiz && <ForecastCard input={cmpInput} profile={homeProfile} member={isMember} />}
       {fuel === "elec" && !compareOnly && isMember && <CountdownCard input={cmpInput} discountEndsAt={sub!.discount_ends_at ?? null} fixedUntil={sub!.current_price_fixed_until ?? null} onEdit={editDealDates} />}
-      {fuel === "elec" && cmpInput && !marketTabs && <MemberMarket input={cmpInput} member={isMember} compact noRewards={shownTab === "savings"} />}
-      {fuel === "elec" && !compareOnly && cmpInput && homeProfile && <LikeYoursCard input={cmpInput} profile={homeProfile} />}
-          <div className={styles.panelCard}>
-            <div className={styles.panelTitle}>Gas</div>
-            {isMember && sub!.gas_zone && sub!.gas_mj ? (
-              <>
+      {fuel === "elec" && cmpInput && !marketTabs && !isBiz && <MemberMarket input={cmpInput} member={isMember} compact noRewards={shownTab === "savings"} />}
+      {fuel === "elec" && !compareOnly && cmpInput && homeProfile && !isBiz && <LikeYoursCard input={cmpInput} profile={homeProfile} />}
+          {isBiz ? (
+            // Dec 2026: business gas isn't compared yet.
+            <div className={styles.panelCard}>
+              <div className={styles.panelTitle}>Business gas</div>
+              <p className={styles.panelText}>Business gas plans are coming. For now your membership checks your business electricity every morning.</p>
+            </div>
+          ) : (
+            <div className={styles.panelCard}>
+              <div className={styles.panelTitle}>Gas</div>
+              {isMember && sub!.gas_zone && sub!.gas_mj ? (
+                <>
+                  <p className={styles.panelText}>
+                    {sub!.gas_zone} · {Math.round(sub!.gas_mj).toLocaleString("en-AU")} MJ over {sub!.gas_billing_days ?? "?"} days
+                    {sub!.gas_current_plan_name ? ` · now on "${sub!.gas_current_plan_name}"` : ""}
+                  </p>
+                  {(() => {
+                    // The morning re-check stores the cheapest gas plan; until it has run, price it here.
+                    const z = sub!.gas_zone as GasZone;
+                    const live = !sub!.gas_best_retailer && GAS_ZONES.includes(z) && (sub!.gas_billing_days ?? 0) > 0 ? bestGasPlan(z, { days: sub!.gas_billing_days!, mj: sub!.gas_mj! }, sub!.gas_current_retailer ?? null) : undefined;
+                    const best = sub!.gas_best_retailer && sub!.gas_best_total !== null
+                      ? { retailer: sub!.gas_best_retailer, plan: sub!.gas_best_plan_name, total: sub!.gas_best_total }
+                      : live ? { retailer: live.plan[0], plan: live.plan[2], total: live.total } : null;
+                    return best ? (
+                    <>
+                      <p className={styles.panelText}>
+                        Cheapest gas match: <strong>{best.retailer} — {best.plan}</strong> at {fmtDollars(best.total)} for the period
+                        {sub!.gas_reference_total !== null && sub!.gas_reference_total - best.total > 1
+                          ? `, about ${fmtDollars(sub!.gas_reference_total - best.total)} less than your bill.`
+                          : "."}
+                      </p>
+                      <p className={styles.panelText}>
+                        {best.retailer === sub!.baseline_retailer
+                          ? `Same retailer as your best electricity plan, so ask ${best.retailer} about a dual-fuel discount.`
+                          : "A different retailer from your best electricity plan. That's fine: gas and electricity can be with different companies. If you'd rather keep one, check whether a dual-fuel discount beats the gap."}
+                      </p>
+                    </>
+                  ) : (
+                    <p className={styles.panelText}>Your gas details are saved. The comparison switches on with our next gas price pull.</p>
+                  );
+                  })()}
+                </>
+              ) : (
                 <p className={styles.panelText}>
-                  {sub!.gas_zone} · {Math.round(sub!.gas_mj).toLocaleString("en-AU")} MJ over {sub!.gas_billing_days ?? "?"} days
-                  {sub!.gas_current_plan_name ? ` · now on "${sub!.gas_current_plan_name}"` : ""}
+                  No gas bill yet. {isMember ? <>Upload one in <a href="#read-bill">Savings</a> (a dual-fuel bill works too) or </> : null}
+                  <Link href="/gas">run the free gas check</Link>.
                 </p>
-                {(() => {
-                  // The morning re-check stores the cheapest gas plan; until it has run, price it here.
-                  const z = sub!.gas_zone as GasZone;
-                  const live = !sub!.gas_best_retailer && GAS_ZONES.includes(z) && (sub!.gas_billing_days ?? 0) > 0 ? bestGasPlan(z, { days: sub!.gas_billing_days!, mj: sub!.gas_mj! }, sub!.gas_current_retailer ?? null) : undefined;
-                  const best = sub!.gas_best_retailer && sub!.gas_best_total !== null
-                    ? { retailer: sub!.gas_best_retailer, plan: sub!.gas_best_plan_name, total: sub!.gas_best_total }
-                    : live ? { retailer: live.plan[0], plan: live.plan[2], total: live.total } : null;
-                  return best ? (
-                  <>
-                    <p className={styles.panelText}>
-                      Cheapest gas match: <strong>{best.retailer} — {best.plan}</strong> at {fmtDollars(best.total)} for the period
-                      {sub!.gas_reference_total !== null && sub!.gas_reference_total - best.total > 1
-                        ? `, about ${fmtDollars(sub!.gas_reference_total - best.total)} less than your bill.`
-                        : "."}
-                    </p>
-                    <p className={styles.panelText}>
-                      {best.retailer === sub!.baseline_retailer
-                        ? `Same retailer as your best electricity plan, so ask ${best.retailer} about a dual-fuel discount.`
-                        : "A different retailer from your best electricity plan. That's fine: gas and electricity can be with different companies. If you'd rather keep one, check whether a dual-fuel discount beats the gap."}
-                    </p>
-                  </>
-                ) : (
-                  <p className={styles.panelText}>Your gas details are saved. The comparison switches on with our next gas price pull.</p>
-                );
-                })()}
-              </>
-            ) : (
-              <p className={styles.panelText}>
-                No gas bill yet. {isMember ? <>Upload one in <a href="#read-bill">Savings</a> (a dual-fuel bill works too) or </> : null}
-                <Link href="/gas">run the free gas check</Link>.
-              </p>
-            )}
-          </div>
+              )}
+            </div>
+          )}
       <TipCarousel />
     </>
   );
@@ -1119,7 +1146,7 @@ export default function AccountPage() {
               {!subLoading && sub && <InstallBanner />}
 
               {!subLoading && (
-                <DashTabs tabs={tabs} active={shownTab} onChange={changeTab} below={shownTab === "membership" ? null :
+                <DashTabs tabs={tabs} active={shownTab} onChange={changeTab} below={shownTab === "membership" || isBiz ? null :
                   /* 8 Nov 2026: the fuel switch sits under the section tabs (Phil: sections first, then fuel). */
                   <div className={gd.fuelSwitch} role="tablist" aria-label="Fuel">
                   <button type="button" role="tab" aria-selected={fuel === "elec"} className={fuel === "elec" ? gd.fuelOn : gd.fuelBtn} onClick={() => { setFuel("elec"); try { window.history.replaceState(null, "", "#"); } catch { /* ignore */ } }}>
@@ -1143,6 +1170,11 @@ export default function AccountPage() {
                         {isMember && <EmailResultsButton />}
                         <CompareSection input={cmpInput} member={isMember} period={period} chartPalette={themeMode.chart} profile={homeProfile} />
                       </>
+                    ) : bizWait ? (
+                <section className={styles.emptyVerdict}>
+                  <span className={styles.stateLabel}>Small business</span>
+                  <h2>Loading business plans…</h2>
+                </section>
                     ) : (
                 <section className={styles.emptyVerdict}>
                   <span className={styles.stateLabel}>Are you on the cheapest plan?</span>
@@ -1166,15 +1198,15 @@ export default function AccountPage() {
                     <>
                       {/* Your bill in plain English, first (2 Nov 2026). The bill check moved to the foot of the tab. */}
                       {fuel === "elec" && cmpInput && !cmpInput.billIsPriced && (
-                        <BillExplainer f={{ retailer: cmpInput.currentRetailer, planName: cmpInput.currentPlanName, days: cmpInput.days, anytime: cmpInput.anytime, peak: cmpInput.peak, shoulder: cmpInput.shoulder, offpeak: cmpInput.offpeak, cl: cmpInput.cl, solarExportKwh: cmpInput.solarExportKwh, rates: cmpInput.currentRates ?? null, total: cmpInput.billTotal, distributor: cmpInput.distributor }} uploadHref={isMember ? "#read-bill" : "/check"} member={isMember} />
+                        <BillExplainer f={{ retailer: cmpInput.currentRetailer, planName: cmpInput.currentPlanName, days: cmpInput.days, anytime: cmpInput.anytime, peak: cmpInput.peak, shoulder: cmpInput.shoulder, offpeak: cmpInput.offpeak, cl: cmpInput.cl, solarExportKwh: cmpInput.solarExportKwh, rates: cmpInput.currentRates ?? null, total: cmpInput.billTotal, distributor: cmpInput.distributor }} uploadHref={isMember ? "#read-bill" : "/check"} member={isMember} plans={cmpInput.plans} />
                       )}
                       {fuel === "gas" ? (
                         // Gas (2 Nov 2026): gas details and gas use only, never the power bill's NMI, tariff or solar.
                         <GasHome member={gasMember} name={sub?.customer_name ?? null} address={[sub?.address, sub?.suburb, sub?.postcode].filter(Boolean).join(", ") || null} uploadHref={isMember ? "#read-bill" : "/gas"} />
                       ) : isMember ? (
                         <>
-                          <ProfilePanels d={{ ...sub!, source: sub!.nmi || sub!.current_plan_name ? "bill" : "answers" }} hideUsage={fuel === "elec" && !!myShape && !!cmpInput} />
-                          {fuel === "elec" && cmpInput && (
+                          <ProfilePanels d={{ ...sub!, source: sub!.nmi || sub!.current_plan_name ? "bill" : "answers" }} hideUsage={fuel === "elec" && !!myShape && !!cmpInput && !isBiz} />
+                          {fuel === "elec" && cmpInput && !isBiz && (
                             <MovingCard
                               input={cmpInput}
                               member
@@ -1196,12 +1228,12 @@ export default function AccountPage() {
                       )}
 
                                             {/* Usage (2 Nov 2026): "Through a day" card on top, "Year ahead" card below. */}
-                      {fuel === "elec" && myShape && cmpInput && (
+                      {fuel === "elec" && myShape && cmpInput && !isBiz && (
                         <UsageCard input={cmpInput} profile={homeProfile} shape={myShape.shape} exportPerDay={myShape.exportPerDay} evOvernight={myShape.evOvernight} fromAnswers={myShape.fromAnswers} place={sub?.suburb ?? null} />
                       )}
 
                       {/* 6 Nov 2026: Your solar sits below "Through a day". */}
-                      {fuel === "elec" && isMember && (
+                      {fuel === "elec" && isMember && !isBiz && (
                         <SolarCard
                             distributor={sub!.distributor}
                             billingDays={sub!.billing_days}

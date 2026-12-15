@@ -17,6 +17,7 @@ import type { CurrentRates } from "./billExtraction";
 import { costFromRates } from "./currentRates";
 import { VDO, type Distributor, type UsageInput } from "./plans";
 import { vdoBillForUsage } from "./profileUsage";
+import { businessVdoBill } from "./segment";
 
 /** Bills often differ from rates × usage by discounts, fees or a concession (17.5% in Victoria). Beyond this, something's off. */
 const WITH_RATES = { low: 0.75, high: 1.33 };
@@ -100,7 +101,7 @@ export function billAtUsage(o: { billTotal: number; billKwh: number; usageKwh: n
   return Math.round((fixed + energy * (o.usageKwh / o.billKwh)) * 100) / 100;
 }
 
-export function reconcileBill(o: { billTotal: number | null; rates: CurrentRates | null; usage: UsageInput; distributor: Distributor }): Reconciled {
+export function reconcileBill(o: { billTotal: number | null; rates: CurrentRates | null; usage: UsageInput; distributor: Distributor; business?: boolean }): Reconciled {
   const bill = o.billTotal !== null && Number.isFinite(o.billTotal) && o.billTotal > 0 ? o.billTotal : null;
   const rc = costFromRates(o.rates, o.usage);
   const usageKwh = kwhOf(o.usage);
@@ -116,7 +117,8 @@ export function reconcileBill(o: { billTotal: number | null; rates: CurrentRates
       }
       return { you: bill, basis: "bill", mismatch: null };
     }
-    const vdo = vdoBillForUsage(o.distributor, o.usage);
+    // A business bill is checked against the small business default offer (Dec 2026).
+    const vdo = o.business ? businessVdoBill(o.distributor, o.usage) : vdoBillForUsage(o.distributor, o.usage);
     const ratio = vdo > 0 ? bill / vdo : 1;
     if (ratio < WITHOUT_RATES.low || ratio > WITHOUT_RATES.high) {
       return {

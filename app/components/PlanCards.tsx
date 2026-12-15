@@ -13,7 +13,10 @@ export default function PlanCards({
   href,
   cta = "Get started",
   dark = false,
+  business = false,
 }: {
+  /** Dec 2026: a small business (business electricity; gas isn't covered for business yet). */
+  business?: boolean;
   onChoose?: (id: PlanId) => void;
   loadingPlan?: PlanId | null;
   href?: string;
@@ -40,7 +43,7 @@ export default function PlanCards({
             <span className={styles.price}>{fmtPrice(annual.priceCents)}</span>
             <span className={styles.per}>/ year</span>
           </div>
-          <div className={styles.week}>That&apos;s <b>{v.perWeek} a week</b>, for your power and gas.</div>
+          <div className={styles.week}>That&apos;s <b>{v.perWeek} a week</b>, {business ? "for your business electricity." : "for your power and gas."}</div>
           <div className={styles.small}>{FOUNDING_OFFER ? "Locked in while you stay · cancel any time" : "One payment a year · cancel any time"}</div>
           {regularFromLine() && <div className={styles.fine}>{regularFromLine()}</div>}
           {action(annual.id, cta, styles.btnFeatured)}

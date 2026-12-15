@@ -24,8 +24,11 @@ import {
   topOpen,
   totalWithSolarFit,
   VDO,
+  fuelOf,
   type PlanRow,
 } from "@/lib/plans";
+import { BUSINESS_AVG_KWH, BUSINESS_PEAK_SHARE, SMALL_BUSINESS_MAX_KWH, businessAverageUsage, vdoBillFor } from "@/lib/segment";
+import { useBusinessPlans } from "@/lib/useBusinessPlans";
 import { billAtUsage, kwhFromBill, reconcileBill } from "@/lib/billReconcile";
 import { periodScale } from "@/lib/periods";
 import { describeOffer } from "@/lib/planExtras";
@@ -103,6 +106,7 @@ import LockedPreviews from "./LockedPreviews";
 import SiteFooter from "./SiteFooter";
 
 const PLAN_COUNT = PLANS.length;
+const NO_PLANS: readonly PlanRow[] = [];
 
 function fmtCurrency(n: number): string {
   return "$" + n.toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -290,6 +294,12 @@ export default function Comparator() {
   // live, how to work out usage, about your home, extras, your estimate.
   const [qp, setQp] = useState<1 | 2 | 3 | 4 | 5>(2); // 2 Nov 2026: the questions come first, the postcode last
   const [qDir, setQDir] = useState<"fwd" | "back">("fwd");
+  // Dec 2026: a small business with no bill. "average" is 20,000 kWh a year; "typed" is their own
+  // yearly kWh (and peak share, 70% unless they change it).
+  const [bizPick, setBizPick] = useState<"average" | "typed">("average");
+  const [bizKwhRaw, setBizKwhRaw] = useState("");
+  const [bizPeakRaw, setBizPeakRaw] = useState(String(Math.round(BUSINESS_PEAK_SHARE * 100)));
+  const [bizPaidRaw, setBizPaidRaw] = useState("");
   // Can't find the kWh? They can give the bill's dollar total instead (stored in currentBillRaw).
   const [calFigure, setCalFigure] = useState<BillFigure>("kwh");
   const [calEndMonth, setCalEndMonth] = useState(() => (thisMonth() + 11) % 12);
@@ -355,6 +365,9 @@ export default function Comparator() {
       pendingPc.current = pcParam;
       setTimeout(() => setPcFromHome(true), 0);
     }
+    // /check?for=business (the business page, Dec 2026): start as a business.
+    const forBiz = qs.get("for") === "business";
+    if (forBiz) setTimeout(() => setPropertyType("business"), 0);
     if (start === "questions" || start === "type") {
       setTimeout(() => { setEntry("wizard"); if (start === "questions") { setQuestionsPage(true); setUsageSource("average"); setQp(2); } else setUsageSource("bill"); }, 0);
     }
@@ -390,7 +403,11 @@ export default function Comparator() {
         if (typeof d.customerName === "string") setCustomerName(d.customerName);
         if (typeof d.address === "string") setAddress(d.address);
         if (typeof d.suburb === "string") setSuburb(d.suburb);
-        if (d.propertyType === "home" || d.propertyType === "embedded" || d.propertyType === "business") setPropertyType(d.propertyType);
+        if (!forBiz && (d.propertyType === "home" || d.propertyType === "embedded" || d.propertyType === "business")) setPropertyType(d.propertyType);
+        if (d.bizPick === "average" || d.bizPick === "typed") setBizPick(d.bizPick);
+        if (typeof d.bizKwhRaw === "string") setBizKwhRaw(d.bizKwhRaw);
+        if (typeof d.bizPeakRaw === "string") setBizPeakRaw(d.bizPeakRaw);
+        if (typeof d.bizPaidRaw === "string") setBizPaidRaw(d.bizPaidRaw);
         if (typeof d.nmiRaw === "string") setNmiRaw(d.nmiRaw);
         if (d.addressOk === true) setAddressHintOff(true);
         if (d.billCheck && typeof d.billCheck === "object") setBillCheck(cleanBillCheck(d.billCheck));
@@ -441,12 +458,12 @@ export default function Comparator() {
     try {
       window.localStorage.setItem(
         SAVE_KEY,
-        JSON.stringify({ distributor, postcode, days, mode, anytime, peak, shoulder, offpeak, cl, showCl, profile, usageSource, hasSolar, solarExportRaw, currentBillRaw, calKwhRaw, calEndMonth, calFigure, email, inputStep, currentRetailer, customerName, address, suburb, ratesForm, propertyType, nmiRaw, networkFrom, addressOk: addressHintOff, billCheck: billCheck ? forStorage(billCheck) : null }),
+        JSON.stringify({ distributor, postcode, days, mode, anytime, peak, shoulder, offpeak, cl, showCl, profile, usageSource, hasSolar, solarExportRaw, currentBillRaw, calKwhRaw, calEndMonth, calFigure, email, inputStep, currentRetailer, customerName, address, suburb, ratesForm, propertyType, bizPick, bizKwhRaw, bizPeakRaw, bizPaidRaw, nmiRaw, networkFrom, addressOk: addressHintOff, billCheck: billCheck ? forStorage(billCheck) : null }),
       );
     } catch {
       /* storage unavailable */
     }
-  }, [distributor, postcode, days, mode, anytime, peak, shoulder, offpeak, cl, showCl, profile, usageSource, hasSolar, solarExportRaw, currentBillRaw, calKwhRaw, calEndMonth, calFigure, email, inputStep, currentRetailer, customerName, address, suburb, ratesForm, propertyType, nmiRaw, networkFrom, addressHintOff, billCheck, hydrated]);
+  }, [distributor, postcode, days, mode, anytime, peak, shoulder, offpeak, cl, showCl, profile, usageSource, hasSolar, solarExportRaw, currentBillRaw, calKwhRaw, calEndMonth, calFigure, email, inputStep, currentRetailer, customerName, address, suburb, ratesForm, propertyType, bizPick, bizKwhRaw, bizPeakRaw, bizPaidRaw, nmiRaw, networkFrom, addressHintOff, billCheck, hydrated]);
 
   // The home page's postcode, once saved answers are read back (so they can't overwrite it), and again when the suburb list arrives.
   useEffect(() => {
@@ -537,11 +554,12 @@ export default function Comparator() {
       return next;
     });
   }
-  const useEst = usageSource === "estimate";
+  // The home questions never price a business (Dec 2026): a business without a bill uses its average or its own kWh.
+  const useEst = usageSource === "estimate" && propertyType !== "business";
   // No bill: every question on one page, with the usage estimate updating live.
   // The one-page questions start on the average home (4,000 kWh a year) and
   // stay on one page when someone picks it there.
-  const onePage = useEst || (questionsPage && usageSource === "average");
+  const onePage = useEst || (questionsPage && (usageSource === "average" || (usageSource === "estimate" && propertyType === "business")));
   // Which of the three usage options is open on the one-page questions.
   const usagePick: "average" | "home" | "bill" = usageSource === "average" ? "average" : billRowOpen ? "bill" : "home";
   // The average home needs no questions about the home: straight to the estimate.
@@ -551,8 +569,8 @@ export default function Comparator() {
   // The suburb isn't needed to price plans (the postcode sets the network), so a postcode with
   // several suburbs skips it too. A PO Box, unknown or mismatched postcode still stops there.
   const pcLoc = pcFromHome ? checkLocality(localities, postcode, suburb) : null;
-  const skipPlace = pcFromHome && networkFrom !== null && propertyType === "home" && (pcLoc?.status === "ok" || pcLoc?.status === "needSuburb");
-  const qPages: (1 | 2 | 3 | 4 | 5)[] = (usagePick !== "home" ? [2, 1, 5] : [2, 3, 4, 1, 5]).filter((n) => !(skipPlace && n === 1)) as (1 | 2 | 3 | 4 | 5)[];
+  const skipPlace = pcFromHome && networkFrom !== null && propertyType !== "embedded" && (pcLoc?.status === "ok" || pcLoc?.status === "needSuburb");
+  const qPages: (1 | 2 | 3 | 4 | 5)[] = (usagePick !== "home" || propertyType === "business" ? [2, 1, 5] : [2, 3, 4, 1, 5]).filter((n) => !(skipPlace && n === 1)) as (1 | 2 | 3 | 4 | 5)[];
   const qIdx = Math.max(0, qPages.indexOf(qp));
   const Q_TITLES: Record<number, string> = { 1: "Where you live", 2: "Your usage", 3: "About your home", 4: "Anything else", 5: "Your estimate" };
   function goQ(to: 1 | 2 | 3 | 4 | 5, dir: "fwd" | "back") {
@@ -578,6 +596,20 @@ export default function Comparator() {
     }
   }
   const onStep1 = onePage || inputStep === 1;
+  // Dec 2026: a small business is priced on business plans (loaded when Business is picked).
+  const isBiz = propertyType === "business";
+  const bizPlans = useBusinessPlans(isBiz);
+  const planList: readonly PlanRow[] = isBiz ? bizPlans ?? NO_PLANS : PLANS;
+  const bizLoading = isBiz && bizPlans === null;
+  const bizKwh = parseFloat(bizKwhRaw);
+  const bizShare = Math.min(1, Math.max(0, (parseFloat(bizPeakRaw) || BUSINESS_PEAK_SHARE * 100) / 100));
+  const bizYearKwh = isBiz && bizPick === "typed" && bizKwh > 0 ? bizKwh : BUSINESS_AVG_KWH;
+  const bizPaidYear = parseFloat(bizPaidRaw);
+  function pickBiz(p: "average" | "typed") {
+    setQuestionsPage(true);
+    setBizPick(p);
+    setUsageSource("average");
+  }
   // Name and street on page 1 only to check what a bill read gave us; otherwise just the postcode.
   const showWho = !onePage && !!lastBill;
   const qn = (k: number) => (onePage ? k - 1 : k);
@@ -616,14 +648,17 @@ export default function Comparator() {
   // Not enough to go on: they picked the average, or their bill's usage is
   // too thin to compare on (under a week, or under 1 kWh a day without solar).
   // Then we use the average Victorian home, 4,000 kWh a year.
-  const avg = useMemo(() => averageUsage(days), [days]);
+  const avg = useMemo(
+    () => (isBiz ? businessAverageUsage(days, bizYearKwh, bizPick === "typed" ? bizShare : BUSINESS_PEAK_SHARE) : averageUsage(days)),
+    [days, isBiz, bizYearKwh, bizPick, bizShare],
+  );
   const typedSolarExport = hasSolar || profile.hasSolar ? parseFloat(solarExportRaw) || 0 : 0;
   const billUsageThin =
     usageSource === "bill" &&
     (mode === "detailed" ? peak + shoulder + offpeak : anytime) + cl > 0 &&
     usageIsIncomplete({ days, peak: mode === "detailed" ? peak : 0, shoulder: mode === "detailed" ? shoulder : 0, offpeak: mode === "detailed" ? offpeak : 0, anytime: mode === "simple" ? anytime : 0, cl, solarExportKwh: typedSolarExport });
   const usageSig = JSON.stringify([days, mode, anytime, peak, shoulder, offpeak, cl]);
-  const useAvg = usageSource === "average" || (billUsageThin && keepUsageFor !== usageSig);
+  const useAvg = usageSource === "average" || (isBiz && usageSource === "estimate") || (billUsageThin && keepUsageFor !== usageSig);
   // With no bill, a solar export figure typed from a bill beats the model's guess.
   const solarExportKwh = useEst ? (typedSolarExport > 0 ? typedSolarExport : est.solarExportKwh) : useAvg ? 0 : typedSolarExport;
   const hasSolarEff = useEst ? profile.hasSolar : hasSolar || profile.hasSolar;
@@ -691,7 +726,7 @@ export default function Comparator() {
     const flag: "business" | "embedded" | "large" | null = (
       bill.embeddedNetwork || (nmiCheck?.status === "notVictorian" && vicPostcode)
         ? "embedded"
-        : bill.accountType === "business" || (bill.demandCharge && bill.accountType !== "residential" && bill.demandKw === null)
+        : propertyType !== "business" && (bill.accountType === "business" || (bill.demandCharge && bill.accountType !== "residential" && bill.demandKw === null))
           ? "business"
           : yearlyKwh > SMALL_CUSTOMER_KWH_PER_YEAR
             ? "large"
@@ -791,10 +826,10 @@ export default function Comparator() {
   // Why the customer can't move on yet (shown under the step), if anything.
   // Not shown while the postcode is still empty or half-typed: the greyed
   // button is enough there, and red text before they've typed reads as an error.
-  const quietBlock = onStep1 && propertyType === "home" && postcode.length < 4;
+  const quietBlock = onStep1 && propertyType !== "embedded" && postcode.length < 4;
   const blockReason =
-    onStep1 && propertyType !== "home"
-      ? "Utilo compares home electricity plans for now."
+    onStep1 && propertyType === "embedded"
+      ? "Utilo can't compare embedded networks yet."
       : onStep1 && nonVic
       ? "We can only check Victorian addresses for now."
       : onStep1 && postcode.length < 4
@@ -837,10 +872,14 @@ export default function Comparator() {
   // can't be compared; their rates priced at the average usage can. And a
   // bill total that doesn't fit the usage isn't compared as is (see billReconcile).
   const reconciled = reconcileBill({
-    billTotal: useAvg || !typedBillOk || dollarsOnly ? null : billMoved ? billMoved.to : (typedBill as number),
+    // A business typing its own yearly kWh can give what it pays a year too (Dec 2026).
+    billTotal: isBiz && usageSource !== "bill"
+      ? (bizPick === "typed" && bizKwh > 0 && bizPaidYear > 0 ? (bizPaidYear * days) / 365 : null)
+      : useAvg || !typedBillOk || dollarsOnly ? null : billMoved ? billMoved.to : (typedBill as number),
     rates: myRates,
     usage,
     distributor,
+    business: isBiz,
   });
   const billMismatch = reconciled.mismatch;
   const currentBill = reconciled.you !== null ? Math.round(reconciled.you * 100) / 100 : null;
@@ -877,15 +916,15 @@ export default function Comparator() {
         cl: clKwh,
         solarExportKwh,
         demandKw: usageSource === "bill" ? demandKw : null,
-      }, { ev: profile.ev, hasSolar: hasSolarEff, currentRetailer: currentRetailer || null }),
-    [distributor, days, usagePeak, usageShoulder, usageOffpeak, usageAnytime, clKwh, solarExportKwh, demandKw, usageSource, profile.ev, hasSolarEff, currentRetailer],
+      }, { ev: !isBiz && profile.ev, hasSolar: hasSolarEff, currentRetailer: currentRetailer || null, plans: isBiz ? planList : undefined }),
+    [distributor, days, usagePeak, usageShoulder, usageOffpeak, usageAnytime, clKwh, solarExportKwh, demandKw, usageSource, profile.ev, hasSolarEff, currentRetailer, isBiz, planList],
   );
   // Retailers with at least one plan priced for this home (the list's "cheapest per retailer" count).
   const retailersHere = useMemo(() => new Set(matches.map((m) => m.plan[0])).size, [matches]);
   // Discounts, sign-up requirements, credits and fees for an offer, for this household.
   const household = { hasSolar: hasSolarEff, currentRetailer: currentRetailer || null };
-  const offerFor = (p: PlanRow) => describeOffer("E", p[0], p[2], p[1], household);
-  const totalInDist = useMemo(() => PLANS.filter((p) => p[1] === distributor && (profile.ev || !isEvFriendly(p))).length, [distributor, profile.ev]);
+  const offerFor = (p: PlanRow) => describeOffer(fuelOf(p), p[0], p[2], p[1], household);
+  const totalInDist = useMemo(() => planList.filter((p) => p[1] === distributor && ((!isBiz && profile.ev) || !isEvFriendly(p))).length, [distributor, profile.ev, planList, isBiz]);
   const haveBill = currentBill !== null && !Number.isNaN(currentBill);
   const retailerBest = useMemo(
     () => (currentRetailer ? matches.find((m) => m.plan[0] === currentRetailer && !m.restricted) ?? null : null),
@@ -895,7 +934,7 @@ export default function Comparator() {
 
   // Benchmark: what they pay now if given, else the Victorian Default Offer
   // priced at THIS household's usage (not the generic typical-household figure).
-  const bench = haveBill ? (currentBill as number) : vdoBillForUsage(distributor, usage);
+  const bench = haveBill ? (currentBill as number) : vdoBillFor(isBiz ? "business" : "home", distributor, usage);
   const member = useMember();
   const PERIOD_LABEL = { month: "a month", quarter: "a quarter", year: "a year" } as const;
   // "Your bill" needs a bill; without one, a month.
@@ -955,8 +994,8 @@ export default function Comparator() {
   }, [stage, topForSave, distributor, days, haveBill, bench, useEst, useAvg]);
 
   const potentialWithTou = useMemo(
-    () => PLANS.filter((p) => p[1] === distributor && p[6] !== null && (profile.ev || !isEvFriendly(p))).length,
-    [distributor, profile.ev],
+    () => planList.filter((p) => p[1] === distributor && p[6] !== null && ((!isBiz && profile.ev) || !isEvFriendly(p))).length,
+    [distributor, profile.ev, planList, isBiz],
   );
   const showUnlock = mode === "simple" && potentialWithTou > 0;
 
@@ -974,6 +1013,7 @@ export default function Comparator() {
         hasSolar: hasSolarEff, solarExportKwh: hasSolarEff ? solarExportKwh : 0, homeProfile: profile,
         // 8 Nov 2026: what the result email's "From your bill" line is built from.
         supplyPerDay: myRates?.supply ?? null, readingType: billCheck?.readingType ?? null, fees: billCheck?.fees ?? [], discountLost: billCheck?.discountLost === true,
+        segment: isBiz ? "business" : "home",
       }),
     }).catch(() => null);
     const body = res ? await res.json().catch(() => null) : null;
@@ -1014,7 +1054,7 @@ export default function Comparator() {
 
 
   // Each plan against the Victorian Default Offer for the same usage (%).
-  const vdoForUsage = vdoBillForUsage(distributor, usage);
+  const vdoForUsage = vdoBillFor(isBiz ? "business" : "home", distributor, usage);
   const vsVdo = (total: number) => (vdoForUsage > 0 ? (total - vdoForUsage) / vdoForUsage : 0);
   const pctVdo = (x: number) => { const n = Math.round(x * 100); return `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}%`; };
   const kwhInPeriod = usagePeak + usageShoulder + usageOffpeak + usageAnytime + clKwh;
@@ -1143,6 +1183,7 @@ export default function Comparator() {
     currentPlanName: ratesForm.planName || null,
     currentRetailer,
     periodEnd: haveBill && lastBill?.periodEnd ? lastBill.periodEnd : null,
+    segment: isBiz ? "business" : "home",
   };
 
   // The questions about the home: on the one-page questions they sit inside
@@ -1391,8 +1432,17 @@ export default function Comparator() {
               <>
                 <b>This looks like a business bill</b>
                 <p>
-                  It shows a business account or a demand charge. Utilo compares home plans for now, so a result here could mislead. If this is your
-                  home, carry on.
+                  It shows a business account or a demand charge. Business plans are priced differently from home plans, so we&apos;ll compare it
+                  against Victoria&apos;s small business plans. If this is your home, say so and we&apos;ll use home plans.
+                </p>
+              </>
+            ) : isBiz ? (
+              <>
+                <b>That&apos;s a lot of electricity for a small business</b>
+                <p>
+                  This bill works out at over {(SMALL_CUSTOMER_KWH_PER_YEAR / 1000).toLocaleString("en-AU")} MWh a year, which Victoria treats as a large
+                  customer. Retailers usually quote large sites directly, so the published plans we compare may not be open to you: treat the
+                  result as a guide. If the reading is right, carry on.
                 </p>
               </>
             ) : (
@@ -1400,21 +1450,37 @@ export default function Comparator() {
                 <b>That&apos;s a lot of electricity for a home</b>
                 <p>
                   This bill works out at over {(SMALL_CUSTOMER_KWH_PER_YEAR / 1000).toLocaleString("en-AU")} MWh a year, which Victoria treats as a large
-                  (business) customer. Utilo compares home plans for now. If this is your home and the reading is right, carry on.
+                  (business) customer. If it&apos;s a business, we&apos;ll compare business plans instead. If this is your home and the reading is right, carry on.
                 </p>
               </>
             )}
             <div className={styles.choiceRow}>
-              <button type="button" className={styles.choiceBtn} onClick={() => { setBillFlag(null); setPropertyType("home"); }}>
-                {billFlag === "embedded" ? "A normal retailer bills me, carry on" : "It's my home, carry on"}
-              </button>
-              <button
-                type="button"
-                className={styles.choiceBtn}
-                onClick={() => { setPropertyType(billFlag === "embedded" ? "embedded" : "business"); setBillFlag(null); setEntry("wizard"); setInputStep(1); setStage("input"); scrollToTop(); }}
-              >
-                {billFlag === "embedded" ? "Yes, the building bills me" : "Yes, it's a business"}
-              </button>
+              {billFlag === "business" || (billFlag === "large" && !isBiz) ? (
+                <>
+                  {/* Dec 2026: a business bill goes on to business plans. */}
+                  <button type="button" className={styles.choiceBtn} onClick={() => { setPropertyType("business"); setBillFlag(null); }}>
+                    It&apos;s a business: compare business plans
+                  </button>
+                  <button type="button" className={styles.choiceBtn} onClick={() => { setBillFlag(null); setPropertyType("home"); }}>
+                    It&apos;s my home, carry on
+                  </button>
+                </>
+              ) : billFlag === "large" ? (
+                <button type="button" className={styles.choiceBtn} onClick={() => setBillFlag(null)}>Carry on</button>
+              ) : (
+                <>
+                  <button type="button" className={styles.choiceBtn} onClick={() => { setBillFlag(null); setPropertyType("home"); }}>
+                    A normal retailer bills me, carry on
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.choiceBtn}
+                    onClick={() => { setPropertyType("embedded"); setBillFlag(null); setEntry("wizard"); setInputStep(1); setStage("input"); scrollToTop(); }}
+                  >
+                    Yes, the building bills me
+                  </button>
+                </>
+              )}
             </div>
           </div>
         )}
@@ -1497,6 +1563,7 @@ export default function Comparator() {
                 total: typedBill !== null && !Number.isNaN(typedBill) ? typedBill : null,
                 distributor,
               }}
+              plans={isBiz ? planList : undefined}
             />
             <p className={snap.readSub}><b>The numbers we read.</b> If anything looks wrong, change it before we work it out.</p>
             <dl className={snap.facts}>
@@ -1640,7 +1707,7 @@ export default function Comparator() {
                 {([
                   ["home", "home", "Home", "House or unit"],
                   ["embedded", "building", "Apartment", "Billed by the building"],
-                  ["business", "store", "Business", "Shop or office"],
+                  ["business", "store", "Business", "Shop, office or café"],
                 ] as [PropertyType, "home" | "building" | "store", string, string][]).map(([v, ic, t, d]) => (
                   <button key={v} type="button" aria-pressed={propertyType === v} className={`${s1.tile} ${propertyType === v ? s1.tileOn : ""}`} onClick={() => setPropertyType(v)}>
                     <span className={s1.tileIcon} aria-hidden="true"><Icon name={ic} size={26} /></span>
@@ -1651,28 +1718,15 @@ export default function Comparator() {
               </div>
             </div>
 
-            {propertyType !== "home" ? (
+            {propertyType === "embedded" ? (
               <div className={s1.stop}>
-                {propertyType === "embedded" ? (
-                  <>
-                    <b>We can&apos;t compare embedded networks yet</b>
-                    <p>
-                      In an embedded network, the building&apos;s operator buys power in bulk and sets your price, so the market plans we compare
-                      don&apos;t apply. If your bill comes from a normal retailer (such as AGL, Origin or Red Energy), choose <b>My home</b> instead: most
-                      apartments are fine. Want to know when we cover embedded networks?
-                    </p>
-                    <NotifyMe label="Embedded network" postcode={postcode} />
-                  </>
-                ) : (
-                  <>
-                    <b>Utilo compares home plans for now</b>
-                    <p>
-                      Business tariffs work differently (often with demand charges and larger usage), so a home comparison would be misleading.
-                      Business checks are on our list. Want to know when they&apos;re ready?
-                    </p>
-                    <NotifyMe label="Business" postcode={postcode} />
-                  </>
-                )}
+                <b>We can&apos;t compare embedded networks yet</b>
+                <p>
+                  In an embedded network, the building&apos;s operator buys power in bulk and sets your price, so the market plans we compare
+                  don&apos;t apply. If your bill comes from a normal retailer (such as AGL, Origin or Red Energy), choose <b>Home</b> instead: most
+                  apartments are fine. Want to know when we cover embedded networks?
+                </p>
+                <NotifyMe label="Embedded network" postcode={postcode} />
               </div>
             ) : (
               <>
@@ -1874,10 +1928,10 @@ export default function Comparator() {
           </div>
         )}
 
-        {(onePage ? propertyType === "home" && !nonVic && qp >= 2 && qp <= 4 : inputStep === 2) && (
+        {(onePage ? propertyType !== "embedded" && !nonVic && qp >= 2 && qp <= 4 : inputStep === 2) && (
           <div className={styles.card}>
             {onePage && qp === 2 ? (
-              <h2 className={uc.plainHead}>No bill? How much power do you use?</h2>
+              <h2 className={uc.plainHead}>{isBiz ? "No bill? How much power does your business use?" : "No bill? How much power do you use?"}</h2>
             ) : (
             <div className={styles.stepHead}>
               <div className={`${styles.stepIcon} ${styles.stepIconTeal}`}>
@@ -1892,7 +1946,85 @@ export default function Comparator() {
             </div>
             )}
             {onePage ? (
-              qp === 2 ? (
+              qp === 2 && isBiz ? (
+              // Dec 2026 (Phil): a small business, 20,000 kWh a year at 70% peak / 30% off-peak, or its own figures.
+              <div className={uc.choose} role="radiogroup" aria-label="How to work out your business's usage">
+                <button type="button" role="radio" aria-checked={bizPick === "average"} className={`${uc.row} ${bizPick === "average" ? uc.rowOn : ""}`} onClick={() => pickBiz("average")}>
+                  <span className={uc.radio} aria-hidden="true" />
+                  <span className={uc.rowText}>
+                    <b>Average small business</b>
+                    <small>{BUSINESS_AVG_KWH.toLocaleString("en-AU")} kWh a year: {Math.round(BUSINESS_PEAK_SHARE * 100)}% peak, {100 - Math.round(BUSINESS_PEAK_SHARE * 100)}% off-peak.</small>
+                  </span>
+                  <span className={uc.badge}>Quickest</span>
+                </button>
+                {bizPick === "average" && (
+                  <div className={uc.body}>
+                    <p className={uc.avgLine}>
+                      We&apos;ll price every business plan for <b>{BUSINESS_AVG_KWH.toLocaleString("en-AU")} kWh a year</b>, {Math.round(BUSINESS_PEAK_SHARE * 100)}% of it in peak hours.{" "}
+                      <InfoTip label="About the average small business">
+                        A typical small shop, office or café, about {Math.round(BUSINESS_AVG_KWH / 365).toLocaleString("en-AU")} kWh a day, mostly during opening hours.
+                        Your own costs could be quite different: your bill, or your own kWh, gives a sharper answer.
+                      </InfoTip>
+                    </p>
+                  </div>
+                )}
+
+                <button type="button" role="radio" aria-checked={bizPick === "typed"} className={`${uc.row} ${bizPick === "typed" ? uc.rowOn : ""}`} onClick={() => pickBiz("typed")}>
+                  <span className={uc.radio} aria-hidden="true" />
+                  <span className={uc.rowText}>
+                    <b>Enter my usage</b>
+                    <small>Your kWh a year, from your bills or your best guess.</small>
+                  </span>
+                  <span className={uc.chev} aria-hidden="true">▾</span>
+                </button>
+                {bizPick === "typed" && (
+                  <div className={uc.body}>
+                    <div className={w.usageGrid}>
+                      <label className={w.rate} htmlFor="bizKwh">
+                        <span className={w.rateLabel}>Usage a year</span>
+                        <span className={w.suffixWrap}>
+                          <input id="bizKwh" type="number" inputMode="decimal" min={0} placeholder={BUSINESS_AVG_KWH.toLocaleString("en-AU").replace(/,/g, "")} value={bizKwhRaw} onChange={(e) => setBizKwhRaw(e.target.value)} />
+                          <span className={w.suffix}>kWh</span>
+                        </span>
+                      </label>
+                      <label className={w.rate} htmlFor="bizPeak">
+                        <span className={w.rateLabel}>In peak hours</span>
+                        <span className={w.suffixWrap}>
+                          <input id="bizPeak" type="number" inputMode="numeric" min={0} max={100} value={bizPeakRaw} onChange={(e) => setBizPeakRaw(e.target.value)} />
+                          <span className={w.suffix}>%</span>
+                        </span>
+                      </label>
+                      <label className={w.rate} htmlFor="bizPaid">
+                        <span className={w.rateLabel}>What you pay a year <span className={w.opt}>(optional)</span></span>
+                        <span className={w.suffixWrap}>
+                          <input id="bizPaid" type="number" inputMode="decimal" min={0} placeholder="e.g. 6200" value={bizPaidRaw} onChange={(e) => setBizPaidRaw(e.target.value)} />
+                          <span className={w.suffix}>$</span>
+                        </span>
+                      </label>
+                    </div>
+                    <p className={w.qSub}>
+                      A quarter&apos;s bill? Times it by 4. Peak is usually weekday business hours; not sure, leave {Math.round(BUSINESS_PEAK_SHARE * 100)}%.
+                      {bizKwh > SMALL_BUSINESS_MAX_KWH ? ` Over ${SMALL_BUSINESS_MAX_KWH.toLocaleString("en-AU")} kWh a year is a large customer in Victoria: retailers usually quote you directly, so treat these prices as a guide.` : ""}
+                    </p>
+                  </div>
+                )}
+
+                <button type="button" aria-expanded={showUpload} className={`${uc.row} ${showUpload ? uc.rowOn : ""}`} onClick={() => setShowUpload((v) => !v)}>
+                  <span className={uc.rowIcon} aria-hidden="true"><Icon name="camera" size={18} /></span>
+                  <span className={uc.rowText}>
+                    <b>Snap or upload my bill</b>
+                    <small>Most accurate: your real usage and rates. About 30 seconds.</small>
+                  </span>
+                  <span className={uc.chev} aria-hidden="true">▾</span>
+                </button>
+                {showUpload && (
+                  <div className={uc.uploadBody}>
+                    <BillPhotoUpload variant="strip" onApply={handleBillExtracted} stripTitle="Your business bill, read for you" stripSub="Power bill, photo or PDF. We fill in everything." />
+                  </div>
+                )}
+                <button type="button" className={uc.homeLink} onClick={() => setPropertyType("home")}>Checking your home instead? Switch to home plans →</button>
+              </div>
+              ) : qp === 2 ? (
               <div className={uc.choose} role="radiogroup" aria-label="How to work out your usage">
                 <button type="button" role="radio" aria-checked={usagePick === "average"} className={`${uc.row} ${usagePick === "average" ? uc.rowOn : ""}`} onClick={() => pickUsage("average")}>
                   <span className={uc.radio} aria-hidden="true" />
@@ -1958,6 +2090,8 @@ export default function Comparator() {
                 <button type="button" className={uc.homeLink} onClick={() => { pickUsage("home"); goQ(3, "fwd"); }}>
                   {usagePick === "home" ? "Estimating from your home: tap Next for the questions" : "Not sure? Answer a few quick questions about your home →"}
                 </button>
+                {/* Dec 2026: businesses are compared too. */}
+                <button type="button" className={uc.homeLink} onClick={() => { setPropertyType("business"); pickBiz(bizPick); }}>Checking for a business? Switch to business plans →</button>
                 {usagePick !== "bill" && !showPay && !currentBillRaw && (
                   <button type="button" className={uc.homeLink} onClick={() => setShowPay(true)}>+ Add what you pay now (optional)</button>
                 )}
@@ -1992,7 +2126,7 @@ export default function Comparator() {
           </div>
         )}
 
-        {(onePage ? propertyType === "home" && !nonVic && qp === 5 : inputStep === 3) && (
+        {(onePage ? propertyType !== "embedded" && !nonVic && qp === 5 : inputStep === 3) && (
           <div className={styles.card}>
             <div className={styles.stepHead}>
               <div className={`${styles.stepIcon} ${styles.stepIconAmber}`}>
@@ -2004,7 +2138,9 @@ export default function Comparator() {
                 </div>
                 <span className={styles.stepSub}>
                   {onePage
-                    ? usageSource === "average" ? "The average Victorian home. Go back a step to make it yours." : "Worked out from your answers. Go back to change them."
+                    ? isBiz
+                      ? bizPick === "typed" && bizKwh > 0 ? "Your business's usage, as you entered it. Go back a step to change it." : "The average small business. Go back a step to make it yours."
+                      : usageSource === "average" ? "The average Victorian home. Go back a step to make it yours." : "Worked out from your answers. Go back to change them."
                     : "A few numbers from your bill make this exact. No bill? We'll estimate."}
                 </span>
               </div>
@@ -2040,7 +2176,7 @@ export default function Comparator() {
 
             {/* Q: how long is the bill. On the one-page questions, the bill card
                 above already asked (with its 1, 2 or 3 months): don't ask twice. */}
-            {!(onePage && calKwh > 0) && <section className={w.q}>
+            {!(onePage && calKwh > 0) && !(isBiz && onePage) && <section className={w.q}>
               <div className={w.qHead}>
                 {!onePage && <span className={w.qNum}>{qn(2)}</span>}
                 <div>
@@ -2118,6 +2254,21 @@ export default function Comparator() {
                   </section>
                 )}
               </>
+            ) : isBiz && usageSource !== "bill" ? (
+              // Dec 2026: a business without a bill: the average small business, or its own yearly kWh.
+              <section className={w.q}>
+                <div className={w.estimate}>
+                  <div className={w.estBig}>
+                    <b>{Math.round(bizYearKwh).toLocaleString("en-AU")} kWh a year</b>, about {Math.round(bizYearKwh / 365).toLocaleString("en-AU")} kWh a day:{" "}
+                    {Math.round(bizYearKwh * (bizPick === "typed" ? bizShare : BUSINESS_PEAK_SHARE)).toLocaleString("en-AU")} in peak hours and{" "}
+                    {Math.round(bizYearKwh * (1 - (bizPick === "typed" ? bizShare : BUSINESS_PEAK_SHARE))).toLocaleString("en-AU")} off-peak.
+                  </div>
+                  <span className={w.rateHint}>
+                    Single-rate plans are priced on the total; time-of-use plans on the peak and off-peak split. Prices include GST
+                    (registered for GST? you claim it back).
+                  </span>
+                </div>
+              </section>
             ) : usageSource === "average" ? (
               <section className={w.q}>
                 {!onePage && (
@@ -2245,7 +2396,13 @@ export default function Comparator() {
             )}
 
             {/* 14 Nov 2026 (Phil): one sentence, the numbers in bold; the bill line moved down here. */}
-            <p className={styles.counterLine}><b>{matches.length} of {totalInDist} plans</b> on your network will be priced for you.</p>
+            {bizLoading ? (
+              <p className={styles.counterLine}>Loading business plans…</p>
+            ) : isBiz && totalInDist === 0 ? (
+              <p className={styles.counterLine}>Business plans for your network are on their way: they&apos;re added with our next morning price check.</p>
+            ) : (
+              <p className={styles.counterLine}><b>{matches.length} of {totalInDist} {isBiz ? "business plans" : "plans"}</b> on your network will be priced for you.</p>
+            )}
             {onePage && (
               <p className={w.switchLine}>
                 Got the whole bill?{" "}
@@ -2258,7 +2415,7 @@ export default function Comparator() {
 
         </div>
 
-        {blockReason && !quietBlock && !(onStep1 && propertyType !== "home") && (!onePage || qp === 1 || qp === 5) && (
+        {blockReason && !quietBlock && !(onStep1 && propertyType === "embedded") && (!onePage || qp === 1 || qp === 5) && (
           <p className={styles.blockNote} role="status">
             {blockReason}
             {inputStep === 3 && usageSource === "bill" && !billFlag && (
@@ -2421,8 +2578,11 @@ export default function Comparator() {
 
           {!top ? (
             <div className={styles.emptyState}>
-              No comparable plans yet — go back and enter your usage (or switch to detailed peak/off-peak entry) to
-              see ranked results.
+              {bizLoading
+                ? "Loading business plans…"
+                : isBiz && totalInDist === 0
+                  ? "Business plans for your network are added with our next morning price check. Check back tomorrow, or leave your email and we'll send your result."
+                  : "No comparable plans yet — go back and enter your usage (or switch to detailed peak/off-peak entry) to see ranked results."}
             </div>
           ) : (
             <>
@@ -2436,8 +2596,8 @@ export default function Comparator() {
                         <b>Your bill doesn&apos;t show enough usage to compare on</b>
                         <p>
                           {Math.round((mode === "detailed" ? peak + shoulder + offpeak : anytime) + cl).toLocaleString("en-AU")} kWh over {days} days looks
-                          incomplete (a new account, a short or estimated read, or an empty house?). So these figures use the average Victorian home:{" "}
-                          {AVERAGE_ANNUAL_KWH.toLocaleString("en-AU")} kWh a year.{" "}
+                          incomplete (a new account, a short or estimated read, or an empty {isBiz ? "site" : "house"}?). So these figures use the average {isBiz ? "small business" : "Victorian home"}:{" "}
+                          {(isBiz ? BUSINESS_AVG_KWH : AVERAGE_ANNUAL_KWH).toLocaleString("en-AU")} kWh a year.{" "}
                           <button type="button" className={styles.blockAction} onClick={() => setKeepUsageFor(usageSig)}>Use my bill&apos;s usage anyway</button>
                         </p>
                       </>
@@ -2502,7 +2662,7 @@ export default function Comparator() {
               )}
               {worthSwitching && (
                 <div className={r.hero}>
-                  <span className={r.kicker}>{useAvg ? `Average Victorian home · ${AVERAGE_ANNUAL_KWH.toLocaleString("en-AU")} kWh a year` : useEst ? (billForecast ? (calFigure === "kwh" && typedCalKwh > 0 ? "Forecast from your bill's kWh" : "Forecast from your bill's total") : "Estimated from your answers") : haveBill ? (reconciled.basis === "rates" ? "Based on your rates" : "Based on your bill") : "Based on your usage"}</span>
+                  <span className={r.kicker}>{isBiz && useAvg ? (bizPick === "typed" && bizKwh > 0 && usageSource !== "bill" ? `Your business · ${Math.round(bizYearKwh).toLocaleString("en-AU")} kWh a year` : `Average small business · ${BUSINESS_AVG_KWH.toLocaleString("en-AU")} kWh a year`) : useAvg ? `Average Victorian home · ${AVERAGE_ANNUAL_KWH.toLocaleString("en-AU")} kWh a year` : useEst ? (billForecast ? (calFigure === "kwh" && typedCalKwh > 0 ? "Forecast from your bill's kWh" : "Forecast from your bill's total") : "Estimated from your answers") : haveBill ? (reconciled.basis === "rates" ? "Based on your rates" : "Based on your bill") : "Based on your usage"}</span>
                   {/* 14 Nov 2026 (Phil): the cheapest retailer first, with its logo and the saving in a box; then your offer vs theirs. */}
                   {(() => {
                     const named = !locked && !gated;
@@ -2574,7 +2734,7 @@ export default function Comparator() {
                 </div>
               )}
               {/* 7 Nov 2026: a blurred taste of the dashboard on free results. */}
-              {free && top && !gated && (
+              {free && top && !gated && !isBiz && (
                 <>
                   <LockedPreviews network={distributor} monthNow={(bench / days) * 30.4} monthBest={(top.total / days) * 30.4} haveBill={haveBill} retailer={currentRetailer ?? null} onUnlock={joinScroll} />
                 </>
@@ -2612,7 +2772,7 @@ export default function Comparator() {
               )}
               {gated && !worthSwitching && (
                 <EmailGate email={email} setEmail={setEmail} wantsAlerts={wantsAlerts} setWantsAlerts={setWantsAlerts} onSubmit={handleLeadSubmit} status={leadStatus}
-                  title={`Unlock all ${matches.length} plans, ranked for your home`} sub="Free. See every retailer and plan, and get a copy by email." />
+                  title={`Unlock all ${matches.length} plans, ranked for your ${isBiz ? "business" : "home"}`} sub="Free. See every retailer and plan, and get a copy by email." />
               )}
               {!gated && (<>
               <section className={styles.planListTop} aria-label="Plans compared" id="plans-compared" style={{ scrollMarginTop: 90 }}>
@@ -2711,7 +2871,7 @@ export default function Comparator() {
                       <div className={r.picks}>
                         <span className={r.picksLabel}>Our pick</span>
                         <span>
-                          <b>{top.plan[0]}</b> &ldquo;{tidyPlanName(top.plan)}&rdquo;, the cheapest {matches[0] !== top ? "you can get without extra conditions" : "for your home"}{haveBill ? `: about $${Math.round(perYear(bench - top.total)).toLocaleString("en-AU")} a year less than your bill` : ""}.
+                          <b>{top.plan[0]}</b> &ldquo;{tidyPlanName(top.plan)}&rdquo;, the cheapest {matches[0] !== top ? "you can get without extra conditions" : isBiz ? "for your business" : "for your home"}{haveBill ? `: about $${Math.round(perYear(bench - top.total)).toLocaleString("en-AU")} a year less than your bill` : ""}.
                           {noStrings ? <> Rather no conditions? <b>{noStrings.plan[0]}</b> is the cheapest without pay-on-time or direct-debit discounts, {fmtCurrency((noStrings.total - top.total) * k)} {perLabel} more.</> : null}
                         </span>
                       </div>
@@ -2728,7 +2888,7 @@ export default function Comparator() {
                                   <span className={r.rank}>#{i + 1}</span>
                                   <span className={r.blurBar} style={{ width: `${[62, 48, 70][i % 3]}%` }} aria-hidden="true" />
                                 </span>
-                                <span className={r.planName}>{i === 0 ? "The cheapest plan for your home" : "Plus members see the retailer, plan and rates"}</span>
+                                <span className={r.planName}>{i === 0 ? (isBiz ? "The cheapest plan for your business" : "The cheapest plan for your home") : "Plus members see the retailer, plan and rates"}</span>
                               </span>
                               <span className={r.priceCol}>
                                 <span className={r.price}>{fmtCurrency(m.total * k)}</span>
@@ -2868,9 +3028,10 @@ export default function Comparator() {
                           tariff: retailerBest.plan[5] !== null ? "flat" : retailerBest.plan[6] !== null ? "tou" : null,
                         }
                       : null,
-                    retailerCount: RETAILER_COUNT,
+                    retailerCount: isBiz ? new Set(planList.map((p) => p[0])).size : RETAILER_COUNT,
                     worthPerYear: WORTH_SWITCHING_PER_YEAR,
                     money: usageSource === "bill" ? { rates: myRates, distributor, ...usage } : null,
+                    plans: isBiz ? planList : undefined,
                   }}
                   fix={{
                     member: !free,

@@ -18,7 +18,7 @@ export default function SiteFooter() {
             <span className={s.wordmark}><Wordmark ink="#ffffff" /></span>
           </Link>
           <p>Power and gas plans from {new Set(PLANS.map((p) => p[0])).size} retailers, priced on your own bill. Not a cent from retailers.</p>
-          <p className={s.proud}>Proudly Australian. Helping homes now, and businesses soon.</p>
+          <p className={s.proud}>Proudly Australian. Helping Victorian homes and small businesses stop overpaying.</p>
           {ABOUT.contactEmail && <a className={s.mail} href={`mailto:${ABOUT.contactEmail}`}><Icon name="mail" size={14} /> {ABOUT.contactEmail}</a>}
         </div>
         <nav className={s.cols} aria-label="Footer">
@@ -40,7 +40,7 @@ export default function SiteFooter() {
           <div>
             <h3>Utilo</h3>
             <Link href="/">Residential</Link>
-            <Link href="/business">Business <em>Soon</em></Link>
+            <Link href="/business">Business</Link>
             <Link href="/default-offer">The default offer</Link>
             <Link href="/cant-pay-my-bill">Can&apos;t pay a bill?</Link>
             <Link href="/review">Leave a review</Link>

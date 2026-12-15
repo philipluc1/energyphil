@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabaseAdmin";
 
 // States waiting for launch, plus the kinds of site we don't cover yet.
 // "NBN": interest in internet checks, from the home page.
-const STATES = ["NSW", "SA", "QLD", "Other", "Business", "Embedded network", "NBN"];
+const STATES = ["NSW", "SA", "QLD", "Other", "Business", "Business gas", "Embedded network", "NBN"];
 
 export async function POST(req: NextRequest) {
   const b = await req.json().catch(() => null);

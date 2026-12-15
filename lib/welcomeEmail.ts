@@ -26,6 +26,8 @@ export interface WelcomeEmailInput {
    *  them in (no separate "your sign-in link" email). Null: they get the
    *  sign-in link separately, and the email says so. */
   signInUrl?: string | null;
+  /** Dec 2026: a small business member (business electricity; no gas yet). */
+  business?: boolean;
 }
 
 const money = (n: number) => "$" + Math.round(n).toLocaleString("en-AU");
@@ -82,7 +84,7 @@ export function welcomeEmail(i: WelcomeEmailInput): { subject: string; title: st
     <tr><td style="padding:22px 22px 20px;border-radius:16px;${keepBg(NAVY)}">
       <div style="display:inline-block;padding:3px 10px;border-radius:999px;background:${AMBER};color:#171305;font:800 11px ${F};letter-spacing:0.6px;text-transform:uppercase;">Utilo Plus &middot; ${esc(i.planName)}</div>
       ${keepWhite(`<div style="margin:12px 0 6px;font:800 24px/1.2 ${F};color:#ffffff;">You're in. We'll take it from here.</div>
-      <div style="font:15px/1.55 ${F};color:#ffffff;opacity:0.82;">From tomorrow morning we re-price every plan against your home, every day, and email you only when switching saves ${money(WORTH_SWITCHING_PER_YEAR)} or more a year.</div>`)}
+      <div style="font:15px/1.55 ${F};color:#ffffff;opacity:0.82;">From tomorrow morning we re-price every plan against your ${i.business ? "business" : "home"}, every day, and email you only when switching saves ${money(WORTH_SWITCHING_PER_YEAR)} or more a year.</div>`)}
       <table role="presentation" cellspacing="0" cellpadding="0" style="margin:18px 0 0;"><tr><td style="border-radius:999px;background:${AMBER};">
         <a href="${i.signInUrl ?? dash}" style="display:inline-block;padding:13px 24px;font:800 15px ${F};color:#171305;text-decoration:none;border-radius:999px;">${i.signInUrl ? "Sign in to my dashboard" : "Open my dashboard"} &rarr;</a>
       </td></tr></table>
@@ -136,7 +138,10 @@ export function welcomeEmail(i: WelcomeEmailInput): { subject: string; title: st
       ${i.fromBill
         ? step(2, "Switched? Tell us the date", "Your savings tally counts from that day.")
         : step(2, "Add your discount end date", "It's on your welcome pack or in your retailer's app. We'll warn you a month before.")}
-      ${step(3, i.fromBill ? "Gas too" : "Switched? Tell us the date", i.fromBill ? "Forward or snap a gas bill and we'll watch both." : "Your savings tally counts from that day. Gas too: forward or snap a gas bill and we'll watch both.")}
+      ${i.business
+        // Dec 2026: business gas isn't compared yet, so no "gas too" step for a business.
+        ? (i.fromBill ? "" : step(3, "Switched? Tell us the date", "Your savings tally counts from that day."))
+        : step(3, i.fromBill ? "Gas too" : "Switched? Tell us the date", i.fromBill ? "Forward or snap a gas bill and we'll watch both." : "Your savings tally counts from that day. Gas too: forward or snap a gas bill and we'll watch both.")}
     </table>
 
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:6px 0 20px;border-collapse:separate;">

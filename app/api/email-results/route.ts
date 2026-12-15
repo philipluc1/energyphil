@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { emailConfigured, sendEmail } from "@/lib/email";
 import { ratesFromJson } from "@/lib/billReconcile";
 import { memberSummary, type SummaryMember } from "@/lib/memberSummary";
+import { segmentOfRow } from "@/lib/segmentStore";
 
 // "Email me my results" on the dashboard (2 Nov 2026): today's results, worked
 // out and written exactly as the monthly summary, sent to the member now.
@@ -25,6 +26,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, message: `Sent to ${member.email} a moment ago. Check your inbox (and spam).` });
   }
   const origin = process.env.SITE_URL || req.nextUrl.origin;
+  row.segment = await segmentOfRow(supabaseAdmin!, "subscribers", row.id);
   const r = memberSummary(row, {
     rates: ratesFromJson(row.current_rates),
     name: row.customer_name,

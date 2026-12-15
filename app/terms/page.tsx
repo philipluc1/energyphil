@@ -10,7 +10,7 @@ import SiteFooter from "../components/SiteFooter";
 
 export const metadata = pageMeta({ title: "Terms of Service", description: "The terms for using Utilo's free check and membership.", path: "/terms" });
 
-const LAST_UPDATED = "12 November 2026";
+const LAST_UPDATED = "7 December 2026";
 
 // Plain-English terms. Draft for review by a lawyer before launch.
 export default function TermsPage() {
@@ -36,7 +36,9 @@ export default function TermsPage() {
         <section className={styles.section}>
           <h2>1. What Utilo is</h2>
           <p>
-            Utilo is an independent comparison and monitoring service for Victorian residential electricity and gas, with other states to follow. We are not an energy
+            Utilo is an independent comparison and monitoring service for Victorian residential electricity and gas, and for Victorian small
+            business electricity (businesses using under 40,000 kWh a year), with other states to follow. Utilo Plus is the same price for
+            homes and businesses. Business prices include GST; a business registered for GST may be able to claim it back. We are not an energy
             retailer, we don&apos;t sell energy, and we are not affiliated with the Victorian Government, Victorian Energy Compare, the
             Essential Services Commission or any retailer. Utilo is operated by <Fill value={ABOUT.businessName} label="business name" /> (ABN <Fill value={ABOUT.abn} label="ABN" />).
           </p>
@@ -46,7 +48,8 @@ export default function TermsPage() {
           <h2>2. Results are estimates</h2>
           <p>
             We price plans from each retailer&apos;s published rates on the date shown with every result, using the usage you give
-            us or an estimate from your answers about your home. Results include each plan&apos;s discounts, assuming you pay on time (and by
+            us or an estimate from your answers about your home (for a business without a bill, a typical small business: 20,000 kWh a
+            year, 70% in peak hours, or the yearly usage you enter). Results include each plan&apos;s discounts, assuming you pay on time (and by
             direct debit where that is the condition), and exclude sign-up credits, other conditional discounts, fees, concessions and
             rebates, which we list with each plan as the retailer publishes them. Offers that need a membership or that only some customers can get are listed but not picked as the best
             plan. Results cover only the plans we can see. They are a guide to help you decide, not a quote or

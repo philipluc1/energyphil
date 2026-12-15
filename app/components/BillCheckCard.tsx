@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { BillCheck } from "@/lib/billCheck";
 import { billIssues, issueSummary, type BillIssue, type BillMoney } from "@/lib/billIssues";
-import { PLANS } from "@/lib/plans";
+import { PLANS, type PlanRow } from "@/lib/plans";
 import { EWOV_URL, findMoney, type Finding } from "@/lib/moneyFinder";
 import s from "./billcheck.module.css";
 
@@ -43,6 +43,8 @@ export interface BillCheckFacts {
   worthPerYear: number;
   /** The bill's usage and rates, for "charges that look off" and "dearer than anything on sale". */
   money?: Omit<BillMoney, "total"> | null;
+  /** Dec 2026: the plans a business's bill is checked against (home plans otherwise). */
+  plans?: readonly PlanRow[];
 }
 
 /**
@@ -91,7 +93,7 @@ export default function BillCheckCard({ check, retailer, facts, title = "We chec
     retailerCount: facts.retailerCount,
     worthPerYear: facts.worthPerYear,
     money: facts.money ? { ...facts.money, total: check.newCharges ?? null } : null,
-    plans: PLANS,
+    plans: facts.plans ?? PLANS,
   });
   const found = fix
     ? findMoney({

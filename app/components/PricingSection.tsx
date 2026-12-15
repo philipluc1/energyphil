@@ -53,6 +53,8 @@ export interface SubscribeProfile {
   nmi?: string | null;
   /** Last day of the bill read in the check (YYYY-MM-DD): the joining bill goes into the bill tracker. */
   periodEnd?: string | null;
+  /** Dec 2026: "business" for a small business, priced on business plans. */
+  segment?: "home" | "business";
 }
 
 export default function PricingSection({
@@ -106,7 +108,9 @@ export default function PricingSection({
   }
 
   const market = marketActivity({ days: 30 });
-  const changes = market.newOffers + market.priceChanges;
+  // Dec 2026: the market count is about home plans; a business gets the plain line.
+  const business = profile.segment === "business";
+  const changes = business ? 0 : market.newOffers + market.priceChanges;
 
   return (
     <PlanBand
@@ -121,7 +125,8 @@ export default function PricingSection({
             : <>We watch the market for you as it moves, for {perWeekWords()}.</>}
         </>
       }
-      cards={<PlanCards onChoose={handleChoose} loadingPlan={loadingPlan} dark />}
+      business={business}
+      cards={<PlanCards onChoose={handleChoose} loadingPlan={loadingPlan} dark business={business} />}
     >
       {referred && <p className={styles.referralNote}>A friend sent you: {referralDollars(REFERRAL_FRIEND_CENTS)} comes off your first payment at checkout.</p>}
       {error && (

@@ -514,3 +514,10 @@ alter table public.testimonials add column if not exists email text;
 alter table public.testimonials add column if not exists ip text;
 alter table public.testimonials add column if not exists approved_at timestamptz;
 create index if not exists testimonials_email on public.testimonials (email, created_at desc);
+
+-- 7 Dec 2026: small business electricity. Each member and saved free check is
+-- a 'home' (everyone until now) or a 'business' (priced on business plans).
+alter table public.subscribers add column if not exists segment text not null default 'home' check (segment in ('home', 'business'));
+alter table public.leads add column if not exists segment text not null default 'home' check (segment in ('home', 'business'));
+create index if not exists subscribers_business on public.subscribers (id) where segment = 'business';
+create index if not exists leads_business on public.leads (id) where segment = 'business';

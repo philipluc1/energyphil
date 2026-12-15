@@ -178,3 +178,22 @@ import { parseNswPlan, parseControlledLoads, nswDistributors } from "./pull-plan
   assert.deepEqual(nswDistributors({ geography: { distributors: ["Powercor"] } }), []);
   console.log("NSW parser ok");
 }
+
+// Dec 2026: Victorian small business plans are kept (their own file); NSW business plans are not.
+import { keepElectricityPlan, isBusinessPlan, businessSource, uniqueRows } from "./pull-plans.mjs";
+const vic = { geography: { distributors: ["CitiPower"] } };
+const nswGeo = { geography: { distributors: ["Ausgrid"] } };
+assert.equal(keepElectricityPlan({ ...vic, customerType: "RESIDENTIAL" }), true);
+assert.equal(keepElectricityPlan({ ...vic }), true);
+assert.equal(keepElectricityPlan({ ...vic, customerType: "BUSINESS" }), true);
+assert.equal(keepElectricityPlan({ ...nswGeo, customerType: "BUSINESS" }), false);
+assert.equal(keepElectricityPlan({ ...nswGeo, customerType: "RESIDENTIAL" }), true);
+assert.equal(isBusinessPlan({ customerType: "business" }), true);
+assert.equal(isBusinessPlan({}, { customerType: "BUSINESS" }), true);
+assert.equal(isBusinessPlan({ customerType: "RESIDENTIAL" }), false);
+const bizRow = ["GloBird Energy", "Citipower", "Business Saver", "MARKET", 1.5, 0.28, null, null, null, null, 0.03, null, "B"];
+const src = businessSource("2026-12-07", uniqueRows([bizRow, bizRow]), ["GloBird Energy|Business Saver"], { list: [], index: {} });
+assert.match(src, /^export const BUSINESS_PLAN_DATA_DATE: string \| null = "2026-12-07";$/m);
+assert.equal(JSON.parse(src.match(/^export const BUSINESS_PLANS: PlanRow\[\] = (\[.*\]);$/m)[1]).length, 1);
+assert.match(src, /^export const BUSINESS_FIXED_KEYS: string\[\] = \["GloBird Energy\|Business Saver"\];$/m);
+console.log("business pull ok");

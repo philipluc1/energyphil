@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Pulls every current residential electricity plan for Victoria from the
+// Pulls every current residential electricity plan for Victoria (and, from
+// Dec 2026, every Victorian small business electricity plan) from the
 // retailers' public Consumer Data Right (CDR) feeds and regenerates
 // lib/plans.ts (rates), lib/gasPlans.ts, lib/planTerms.ts (fixed/variable and
 // offer dates) and lib/planExtras.ts (discounts, credits, fees and sign-up
@@ -25,6 +26,8 @@ const PLANS_TS = path.join(ROOT, "lib", "plans.ts");
 const GAS_TS = path.join(ROOT, "lib", "gasPlans.ts");
 // 5 Nov 2026: NSW electricity, in its own file so the Victorian pages stay the same size.
 const NSW_TS = path.join(ROOT, "lib", "plansNsw.ts");
+// Dec 2026: Victorian small business electricity, in its own file (loaded only by the business check).
+const BIZ_TS = path.join(ROOT, "lib", "plansBusiness.ts");
 const TERMS_TS = path.join(ROOT, "lib", "planTerms.ts");
 // "Retailer|Plan name" for every plan whose CDR contract says isFixed: true.
 const FIXED = new Set();
@@ -313,7 +316,7 @@ export function parseNswPlan(detail) {
 }
 
 /** Which VIC networks a plan applies to, from its geography block. */
-function vicDistributors(plan) {
+export function vicDistributors(plan) {
   const names = [...(plan.geography?.distributors ?? []), ...(plan.geography?.includedPostcodes ?? []).map(String)];
   const text = names.join(" ").toLowerCase();
   return VIC.filter(([, words]) => words.some((w) => text.includes(w))).map(([name]) => name);
@@ -402,6 +405,21 @@ const EXTRAS_TS = path.join(ROOT, "lib", "planExtras.ts");
 const EXTRAS = [];
 /** NSW rows from every retailer (5 Nov 2026). */
 const NSW_ROWS = [];
+/** Victorian small business rows, their fixed-price keys and extras (Dec 2026). */
+const BIZ_ROWS = [];
+const BIZ_FIXED = new Set();
+const BIZ_EXTRAS = [];
+
+/** A plan from the feed's list: Victorian or NSW home plans, and Victorian business plans. */
+export function keepElectricityPlan(p) {
+  const ct = String(p.customerType ?? "RESIDENTIAL").toUpperCase();
+  if (ct === "RESIDENTIAL") return vicDistributors(p).length > 0 || nswDistributors(p).length > 0;
+  return ct === "BUSINESS" && vicDistributors(p).length > 0;
+}
+/** A business plan, by the list entry or the plan detail. */
+export function isBusinessPlan(p, detail = {}) {
+  return String(p?.customerType ?? detail?.customerType ?? "RESIDENTIAL").toUpperCase() === "BUSINESS";
+}
 
 /** Plain text: no HTML tags or markdown links, one line, at most n characters. */
 export function tidyText(v, n = 240) {
@@ -513,14 +531,13 @@ export function writeExtrasSource(src, built, today) {
 
 async function pullRetailer(cdrCode, orgName, log) {
   const base = `https://cdr.energymadeeasy.gov.au/${cdrCode}/cds-au/v1/energy/plans`;
-  const plans = (await listPlans(`${base}?fuelType=ELECTRICITY&type=ALL&effective=CURRENT`)).filter((p) => {
-    const ct = String(p.customerType ?? "RESIDENTIAL").toUpperCase();
-    return ct === "RESIDENTIAL" && (vicDistributors(p).length > 0 || nswDistributors(p).length > 0);
-  });
+  const plans = (await listPlans(`${base}?fuelType=ELECTRICITY&type=ALL&effective=CURRENT`)).filter(keepElectricityPlan);
   const retailerName = siteRetailerName(plans[0]?.brandName, orgName, cdrCode);
   const rows = [];
   const nsw = [];
+  const biz = [];
   let skipped = 0;
+  let bizSkipped = 0;
   for (const p of plans) {
     await sleep(1000);
     let detail;
@@ -534,6 +551,19 @@ async function pullRetailer(cdrCode, orgName, log) {
     // One CDR code can carry several brands (e.g. energy-locals): name each plan by its own brand.
     const brand = siteRetailerName(detail.brandName ?? p.brandName, orgName, cdrCode);
     const offerType = String(p.type ?? detail.type ?? "MARKET").toUpperCase() === "STANDING" ? "STANDING" : "MARKET";
+    // Victorian small business plans (Dec 2026): their own rows, extras and file (lib/plansBusiness.ts).
+    if (isBusinessPlan(p, detail)) {
+      const bizNets = vicDistributors(detail.geography ? detail : p);
+      const r = bizNets.length ? parsePlan(detail) : null;
+      if (!r) { if (bizNets.length) bizSkipped++; continue; }
+      if (detail.electricityContract?.isFixed === true) BIZ_FIXED.add(`${brand}|${name}`);
+      const extras = parseExtras(detail);
+      for (const d of bizNets) {
+        biz.push([brand, d, name, offerType, r.supply, r.anytime, r.peak, r.shoulder, r.offpeak, r.cl, r.solarFit, r.demand, "B"]);
+        if (extras) BIZ_EXTRAS.push({ fuel: "B", retailer: brand, plan: name, network: d, extras });
+      }
+      continue;
+    }
     // NSW (5 Nov 2026): its own rows and file; nothing Victorian changes.
     const nswNets = nswDistributors(detail.geography ? detail : p);
     if (nswNets.length) {
@@ -552,8 +582,9 @@ async function pullRetailer(cdrCode, orgName, log) {
       if (extras) EXTRAS.push({ fuel: "E", retailer: brand, plan: name, network: d, extras });
     }
   }
-  if (plans.length) log(`  ${retailerName}: ${plans.length} VIC/NSW residential plans listed, ${rows.length} VIC rows priced (${rows.filter((r) => r[6] !== null).length} time-of-use), ${skipped} VIC plans skipped (demand charges or no usable rates); ${nsw.length} NSW rows`);
+  if (plans.length) log(`  ${retailerName}: ${plans.length} VIC/NSW plans listed, ${rows.length} VIC home rows priced (${rows.filter((r) => r[6] !== null).length} time-of-use), ${skipped} VIC home plans skipped (demand charges or no usable rates); ${nsw.length} NSW rows; ${biz.length} VIC business rows (${bizSkipped} skipped)`);
   NSW_ROWS.push(...nsw);
+  BIZ_ROWS.push(...biz);
   return rows;
 }
 
@@ -690,6 +721,55 @@ async function main() {
   }
   log(`Wrote lib/plans.ts, lib/gasPlans.ts and data/*-${today}.json`);
   writeNsw(today, log);
+  writeBusiness(today, log);
+}
+
+/** lib/plansBusiness.ts in full (it holds data only): rows, fixed-price keys and extras. */
+export function businessSource(today, rows, fixedKeys, built) {
+  return [
+    `// Auto-generated from live CDR pull, ${today}. Victorian SMALL BUSINESS electricity plans`,
+    "// (CDR customerType BUSINESS), written by scripts/pull-plans.mjs every morning. Data only:",
+    "// the code that uses it is lib/businessPlans.ts. Rows have the same columns as lib/plans.ts,",
+    '// ending in "B" so a business row is never priced with a home plan\'s discounts:',
+    '// [retailer, distributor, planName, offerType, supply, anytime, peak, shoulder, offpeak, controlledLoad, solarFit, demand, "B"]',
+    "// All rates GST-inclusive dollars, like the home plans.",
+    'import type { PlanRow } from "./plans";',
+    'import type { PlanExtras } from "./planExtras";',
+    "",
+    `export const BUSINESS_PLAN_DATA_DATE: string | null = ${JSON.stringify(today)};`,
+    "",
+    `export const BUSINESS_PLANS: PlanRow[] = ${JSON.stringify(rows)};`,
+    "",
+    `export const BUSINESS_FIXED_KEYS: string[] = ${JSON.stringify(fixedKeys)};`,
+    "",
+    `export const BUSINESS_EXTRAS_LIST: PlanExtras[] = ${JSON.stringify(built.list)};`,
+    "",
+    `export const BUSINESS_EXTRAS_INDEX: Record<string, number> = ${JSON.stringify(built.index)};`,
+    "",
+  ].join("\n");
+}
+
+/** One row per retailer + network + plan, sorted. */
+export function uniqueRows(rows) {
+  const seen = new Set();
+  const out = rows.filter((r) => { const k = `${r[0]}|${r[1]}|${r[2]}`; if (seen.has(k)) return false; seen.add(k); return true; });
+  return out.sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]) || a[2].localeCompare(b[2]));
+}
+
+/** lib/plansBusiness.ts: never replaced by a much smaller pull. */
+function writeBusiness(today, log) {
+  const unique = uniqueRows(BIZ_ROWS);
+  const before = fs.existsSync(BIZ_TS) ? fs.readFileSync(BIZ_TS, "utf8") : "";
+  const prev = (before.match(/^export const BUSINESS_PLANS: PlanRow\[\] = (\[.*\]);$/m) ?? [, "[]"])[1];
+  const prevCount = prev === "[]" ? 0 : prev.split("],[").length;
+  log(`${unique.length} VIC business plan rows from ${new Set(unique.map((r) => r[0])).size} retailers (previous file: ${prevCount}).`);
+  if (!unique.length || unique.length < prevCount * 0.6) { log("Business file left as it was."); return; }
+  const kept = new Set(unique.map((r) => `${r[0]}|${r[1]}|${r[2]}`));
+  const built = buildExtras(BIZ_EXTRAS.filter((e) => kept.has(`${e.retailer}|${e.network}|${e.plan}`)));
+  const names = new Set(unique.map((r) => `${r[0]}|${r[2]}`));
+  fs.writeFileSync(BIZ_TS, businessSource(today, unique, [...BIZ_FIXED].filter((k) => names.has(k)).sort(), built));
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(path.join(DATA_DIR, `plans-business-${today}.json`), JSON.stringify({ pulled: today, rows: unique }));
 }
 
 /** lib/plansNsw.ts: one row per retailer + NSW network + plan. Never replaced by a much smaller pull. */

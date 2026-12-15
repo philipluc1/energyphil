@@ -237,6 +237,14 @@
 
 /* 11 Nov 2026: the intro. The animated logo on navy (as in the logo video), then the two ways to start. */
 .intro { position: relative; width: 100%; background: #1E2A4A; color: #fff; overflow: hidden; isolation: isolate; }
+/* 15 Dec 2026 (Phil): his powerline photo behind the navy, with a navy tint so the logo, headline and numbers stay easy to read. */
+.introPhoto { object-fit: cover; object-position: 50% 38%; z-index: -2; }
+.intro::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 45%, rgba(22, 31, 58, 0.5), rgba(22, 31, 58, 0) 70%),
+    linear-gradient(180deg, rgba(22, 31, 58, 0.62) 0%, rgba(30, 42, 74, 0.42) 45%, rgba(22, 31, 58, 0.88) 100%);
+}
 .introInner { max-width: 1120px; margin: 0 auto; padding: clamp(40px, 7vh, 72px) 20px 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: min(calc(100svh - 64px), 820px); }
 .introLogo { height: clamp(64px, 13vw, 132px); width: 100%; display: flex; justify-content: center; }
 .introH1 { margin: clamp(22px, 4vh, 36px) 0 0; font: 900 clamp(26px, 4.2vw, 42px)/1.05 "Archivo", sans-serif; letter-spacing: -0.03em; color: #fff; }
@@ -282,3 +290,5 @@
 .liveRow a:hover b { color: var(--amber); }
 .liveRow .liveDot { width: 7px; height: 7px; }
 .liveRow b * { font: inherit; color: inherit; }
+/* Dec 2026: business electricity is live. */
+.introBiz { display: inline-block; margin-top: 6px; font-weight: 800; color: inherit; text-decoration: underline; text-underline-offset: 3px; }

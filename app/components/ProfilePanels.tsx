@@ -28,6 +28,8 @@ export interface ProfileData {
   home_profile?: Record<string, unknown> | null;
   /** Where the figures came from: a read bill, or the answers in the check. */
   source?: "bill" | "answers";
+  /** Dec 2026: "business" for a small business member. */
+  segment?: string | null;
 }
 
 const HEATING: Record<string, string> = { gas_none: "Gas or none", reverse_cycle: "Reverse-cycle", resistive: "Electric heaters" };
@@ -83,7 +85,7 @@ export default function ProfilePanels({ d, hideUsage = false }: { d: ProfileData
   return (
     <div className={styles.grid}>
       <section className={`${styles.panel} ${styles.navy}`}>
-        <h3>Your plan &amp; home</h3>
+        <h3>{d.segment === "business" ? <>Your plan &amp; business</> : <>Your plan &amp; home</>}</h3>
         <Row label="Name" value={d.customer_name} />
         <Row label="Supply address" value={addr || null} />
         <NetworkEdit value={d.distributor} />
@@ -93,7 +95,7 @@ export default function ProfilePanels({ d, hideUsage = false }: { d: ProfileData
         <Row label="How you're charged" value={tariff} />
         <Row label="Solar" value={d.has_solar === null ? null : d.has_solar ? `Yes${d.solar_export_kwh ? `, ${kwh(d.solar_export_kwh)} exported per bill` : ""}` : "No"} />
         <Row label="Best match found" value={d.baseline_retailer ? `${d.baseline_retailer}${d.baseline_plan_name ? ` — ${d.baseline_plan_name}` : ""}` : null} hint="Run a check" />
-        {d.home_profile && d.home_profile.answered !== false && homeWords(d.home_profile).length > 0 && (
+        {d.segment !== "business" && d.home_profile && d.home_profile.answered !== false && homeWords(d.home_profile).length > 0 && (
           <>
             <h4 className={styles.sub}>Your home</h4>
             {homeWords(d.home_profile).map((r) => <Row key={r.label} label={r.label} value={r.value} />)}
