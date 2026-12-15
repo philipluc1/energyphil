@@ -18,3 +18,18 @@ export async function segmentOfRow(db: SupabaseClient, table: "subscribers" | "l
   const { data, error } = await db.from(table).select("segment").eq("id", id).maybeSingle();
   return !error && (data as { segment?: unknown } | null)?.segment === "business" ? "business" : "home";
 }
+
+/** 15 Dec 2026: free trials so far. On trial now, became paying, or ended without paying. */
+export async function trialCounts(db: SupabaseClient, now = Date.now()): Promise<{ onTrial: number; converted: number; dropped: number } | null> {
+  const { data, error } = await db.from("subscribers").select("id, status, trial_ends_at").not("trial_ends_at", "is", null);
+  if (error || !Array.isArray(data)) return null;
+  let onTrial = 0, converted = 0, dropped = 0;
+  for (const r of data as { status: string | null; trial_ends_at: string | null }[]) {
+    const ends = r.trial_ends_at ? new Date(r.trial_ends_at).getTime() : NaN;
+    if (Number.isNaN(ends)) continue;
+    if (r.status !== "active" && r.status !== "past_due") dropped++;
+    else if (ends > now) onTrial++;
+    else converted++;
+  }
+  return { onTrial, converted, dropped };
+}

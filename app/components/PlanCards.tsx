@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FOUNDING_OFFER, PLANS_ON_SALE, fmtPrice, plusValue, regularFromLine, regularPrice, type PlanId } from "@/lib/pricingPlans";
+import { FOUNDING_OFFER, PLANS_ON_SALE, TRIAL_DAYS, fmtPrice, joinLabel, plusValue, regularFromLine, regularPrice, trialLine, type PlanId } from "@/lib/pricingPlans";
 import styles from "./plancards.module.css";
 
 /**
@@ -37,6 +37,8 @@ export default function PlanCards({
     <div className={`${styles.stack} ${dark ? styles.dark : ""}`}>
       {annual && (
         <div className={`${styles.card} ${styles.featured} ${styles.hero}`}>
+          {/* 15 Dec 2026: the first 30 days free. */}
+          {TRIAL_DAYS > 0 && <div className={styles.trialPill}>First {TRIAL_DAYS} days free</div>}
           <div className={styles.name}>{FOUNDING_OFFER ? "Founding price" : "One price"}</div>
           <div className={styles.priceRow}>
             {regularPrice("annual") ? <span className={styles.anchor}>{fmtPrice(regularPrice("annual")!)}</span> : null}
@@ -46,7 +48,8 @@ export default function PlanCards({
           <div className={styles.week}>That&apos;s <b>{v.perWeek} a week</b>, {business ? "for your business electricity." : "for your power and gas."}</div>
           <div className={styles.small}>{FOUNDING_OFFER ? "Locked in while you stay · cancel any time" : "One payment a year · cancel any time"}</div>
           {regularFromLine() && <div className={styles.fine}>{regularFromLine()}</div>}
-          {action(annual.id, cta, styles.btnFeatured)}
+          {trialLine() && <div className={styles.trialFine}>{trialLine()}</div>}
+          {action(annual.id, joinLabel(cta), styles.btnFeatured)}
         </div>
       )}
     </div>

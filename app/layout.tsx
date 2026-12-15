@@ -6,6 +6,7 @@ import ScrollMotion from "./components/ScrollMotion";
 import PwaRegister from "./components/PwaRegister";
 import SiteAnalytics from "./components/SiteAnalytics";
 import PageTracker from "./components/PageTracker";
+import AdPixels from "./components/AdPixels";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const DESCRIPTION =
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <PwaRegister />
         <SiteAnalytics />
         <PageTracker />
+        <AdPixels />
       </body>
     </html>
   );

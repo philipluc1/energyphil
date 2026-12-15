@@ -9,7 +9,7 @@ import SiteFooter from "../components/SiteFooter";
 
 export const metadata = pageMeta({ title: "Cancellation Policy", description: "How to cancel a Utilo membership, and what happens when you do.", path: "/cancellation-policy" });
 
-const LAST_UPDATED = "12 November 2026";
+const LAST_UPDATED = "15 December 2026";
 
 export default function CancellationPolicyPage() {
   return (
@@ -32,6 +32,15 @@ export default function CancellationPolicyPage() {
           to the end of the period you&apos;ve already paid for — right up to your renewal date — and you&apos;re
           simply not charged again after that.
         </div>
+
+        <section className={styles.section}>
+          <h2>Cancelling during a free trial</h2>
+          <p>
+            If you joined on a free trial, nothing is charged until the trial ends. Cancel before then (Manage billing in your account, or email
+            us) and you pay nothing at all. We email you a reminder about a week before the trial ends, with the date and the price. If you
+            don&apos;t cancel, your first yearly payment is taken on the day the trial ends, and the rest of this policy applies from then.
+          </p>
+        </section>
 
         <section className={styles.section}>
           <h2>Cancelling your membership</h2>

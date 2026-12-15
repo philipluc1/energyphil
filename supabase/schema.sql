@@ -521,3 +521,6 @@ alter table public.subscribers add column if not exists segment text not null de
 alter table public.leads add column if not exists segment text not null default 'home' check (segment in ('home', 'business'));
 create index if not exists subscribers_business on public.subscribers (id) where segment = 'business';
 create index if not exists leads_business on public.leads (id) where segment = 'business';
+
+-- 15 Dec 2026: free trials. When a member's 30-day free trial ends (their first charge).
+alter table public.subscribers add column if not exists trial_ends_at timestamptz;

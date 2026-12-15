@@ -7,7 +7,8 @@
 import OfferDate from "../components/OfferDate";
 import RepeatNudge from "../components/RepeatNudge";
 import NoCalls from "../components/NoCalls";
-import { fmtPrice, listPriceNow } from "@/lib/pricingPlans";
+import { TRIAL_DAYS, fmtPrice, listPriceNow } from "@/lib/pricingPlans";
+import { adEvent } from "@/lib/adPixels";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { GAS_PLAN_DATA_DATE, GAS_RETAILER_COUNT, GAS_ZONES, TYPICAL_MJ_PER_DAY, gasBenchmark, gasDataReady, rankGasPlans, type GasZone } from "@/lib/gasPlans";
@@ -532,6 +533,7 @@ export default function GasCheck() {
     const body = res ? await res.json().catch(() => null) : null;
     if (!res?.ok) { setGateStatus("error"); return; }
     setGateStatus(body?.emailed === false ? "notSent" : "saved");
+    adEvent("Lead"); // 15 Dec 2026: only for visitors who came from an ad
     try { window.localStorage.setItem(FREE_EMAIL_KEY, email.trim().toLowerCase()); } catch { /* storage off */ }
     setGaveEmail(true);
     setTimeout(() => document.getElementById("gas-best")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
@@ -628,7 +630,7 @@ export default function GasCheck() {
               <b>Keep both bills watched</b>
               <span>Plus members get gas and electricity re-checked every morning, and an email only when switching saves {money0(WORTH_SWITCHING_PER_YEAR)}+ a year.</span>
             </div>
-            <Link href="/pricing" className={g.memberBtn}>Join for {fmtPrice(listPriceNow("annual"))} a year →</Link>
+            <Link href="/pricing" className={g.memberBtn}>{TRIAL_DAYS > 0 ? `Try Plus free for ${TRIAL_DAYS} days →` : `Join for ${fmtPrice(listPriceNow("annual"))} a year →`}</Link>
           </div>
 
           {(() => {

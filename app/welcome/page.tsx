@@ -8,6 +8,8 @@ import type { ExtractedBill } from "@/lib/billExtraction";
 import BillPhotoUpload from "../components/BillPhotoUpload";
 import SiteHeader from "../components/SiteHeader";
 import Tag from "../components/Tag";
+import { adEvent } from "@/lib/adPixels";
+import { listPriceNow } from "@/lib/pricingPlans";
 import styles from "./welcome.module.css";
 
 type Stage = "setting-up" | "check-email" | "upload" | "applying" | "done" | "no-session" | "error";
@@ -30,6 +32,16 @@ export default function WelcomePage() {
   const [message, setMessage] = useState("");
   // Which setup step we're on, for the animated "please wait" list.
   const [setupStep, setSetupStep] = useState(0);
+
+  // 15 Dec 2026: tell the ads someone joined (once, straight back from Stripe; ad visitors only).
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search);
+      if (q.get("check_email") !== "1" || window.sessionStorage.getItem("utilo.adjoin")) return;
+      window.sessionStorage.setItem("utilo.adjoin", "1");
+      adEvent(q.get("t") === "1" ? "StartTrial" : "Subscribe", { value: listPriceNow("annual") / 100 });
+    } catch { /* never in the way of joining */ }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;

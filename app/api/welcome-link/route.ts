@@ -32,6 +32,8 @@ export async function GET(req: NextRequest) {
     if (!paid || !fresh || !email) return fallback;
 
     const redirectTo = `${origin}/welcome`;
+    // 15 Dec 2026: tells the welcome page (and the ad pixels) this join started a free trial.
+    const t = session.metadata?.trial ? "&t=1" : "";
     // The member's unsubscribe link for the welcome email (the row was saved by the webhook).
     const subRow = supabaseAdmin ? (await supabaseAdmin.from("subscribers").select("id").eq("email", email).order("created_at", { ascending: false }).limit(1).maybeSingle()).data : null;
     const unsubscribeUrl = subRow?.id ? `${origin}/api/unsubscribe?type=subscriber&id=${subRow.id}` : null;
@@ -43,7 +45,7 @@ export async function GET(req: NextRequest) {
       if (!error && link) {
         const w = welcomeEmail({ ...welcomeInputFromSession(session, origin, link), unsubscribeUrl });
         const sent = await sendEmail({ to: email, subject: w.subject, title: w.title, html: w.html }).catch((e) => { console.error("welcome email failed", e); return false; });
-        if (sent) return NextResponse.redirect(`${origin}/welcome?check_email=1`);
+        if (sent) return NextResponse.redirect(`${origin}/welcome?check_email=1${t}`);
       } else if (error) {
         console.error("welcome-link: generating sign-in link failed", error.message);
       }
@@ -63,7 +65,7 @@ export async function GET(req: NextRequest) {
       const w = welcomeEmail({ ...welcomeInputFromSession(session, origin, null), unsubscribeUrl });
       await sendEmail({ to: email, subject: w.subject, title: w.title, html: w.html }).catch((e) => console.error("welcome email failed", e));
     }
-    return NextResponse.redirect(`${origin}/welcome?check_email=1`);
+    return NextResponse.redirect(`${origin}/welcome?check_email=1${t}`);
   } catch (err) {
     console.error("welcome-link failed", err);
     return fallback;

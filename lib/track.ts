@@ -4,6 +4,7 @@
 // browser tab (so a refresh doesn't count twice), the network and the source.
 
 import { readSourceCookie } from "./attribution";
+import { adEvent } from "./adPixels";
 
 export type CheckEvent = "check_started" | "check_completed" | "unlock_clicked" | "checkout_started";
 export const CHECK_EVENTS: CheckEvent[] = ["check_started", "check_completed", "unlock_clicked", "checkout_started"];
@@ -34,4 +35,7 @@ export function track(event: CheckEvent, extra: { distributor?: string; usage?: 
   } catch {
     /* counting must never break the check */
   }
+  // 15 Dec 2026: the steps the ads optimise for (only for visitors who came from an ad).
+  if (event === "check_completed") adEvent("CheckFinished");
+  else if (event === "checkout_started") adEvent("InitiateCheckout");
 }

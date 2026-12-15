@@ -29,6 +29,7 @@ import {
 } from "@/lib/plans";
 import { BUSINESS_AVG_KWH, BUSINESS_PEAK_SHARE, SMALL_BUSINESS_MAX_KWH, businessAverageUsage, vdoBillFor } from "@/lib/segment";
 import { useBusinessPlans } from "@/lib/useBusinessPlans";
+import { adEvent } from "@/lib/adPixels";
 import { billAtUsage, kwhFromBill, reconcileBill } from "@/lib/billReconcile";
 import { periodScale } from "@/lib/periods";
 import { describeOffer } from "@/lib/planExtras";
@@ -1021,6 +1022,7 @@ export default function Comparator() {
     setLeadStatus(res?.ok ? (body?.emailed === false ? "notSent" : "saved") : "error");
     // The same email unlocks the next free bill photo.
     if (res?.ok) {
+      adEvent("Lead"); // 15 Dec 2026: only for visitors who came from an ad
       try { window.localStorage.setItem(FREE_EMAIL_KEY, email.trim().toLowerCase()); } catch { /* storage off */ }
       // Coming through the email step: open the results and take them to the plans.
       if (!gaveEmail) {

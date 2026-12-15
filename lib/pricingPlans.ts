@@ -250,6 +250,22 @@ export function priceFor(planId: PlanId, founding: boolean): number {
   return founding && f !== undefined ? Math.min(f, list) : list;
 }
 
+/**
+ * Free trial (15 Dec 2026, Phil): new members get the first 30 days free.
+ * Card taken at checkout; nothing is charged until the trial ends, and
+ * cancelling before then costs nothing. 0 turns the trial off everywhere.
+ * People who've been members before, and friends joining on a member's
+ * referral link (they get $7 off straight away instead), pay from day one.
+ */
+export const TRIAL_DAYS = 30;
+/** "First 30 days free, then $45 a year. Cancel before then and you pay nothing." */
+export function trialLine(planId: PlanId = "annual"): string | null {
+  if (TRIAL_DAYS <= 0) return null;
+  return `First ${TRIAL_DAYS} days free, then ${fmtPrice(listPriceNow(planId))} a year. Cancel before then and you pay nothing.`;
+}
+/** The join button: "Start 30 days free" while there's a trial. */
+export const joinLabel = (fallback = "Get started") => (TRIAL_DAYS > 0 ? `Start ${TRIAL_DAYS} days free` : fallback);
+
 /** "under $1 a week" while the yearly price allows it, otherwise "about $1.06 a week". */
 export function perWeekWords(): string {
   const c = findPlan("annual")!.priceCents / 52;

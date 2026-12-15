@@ -50,9 +50,12 @@ export async function createMembershipFromSession(session: Stripe.Checkout.Sessi
   // A subscription that has since ended (e.g. an old checkout found by the
   // dashboard's sync) doesn't make anyone a member today.
   const subId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? null;
+  // 15 Dec 2026: a free trial's end date, from the subscription.
+  let trialEndsAt: string | null = null;
   if (stripe && subId) {
     const sub = await stripe.subscriptions.retrieve(subId).catch(() => null);
     if (sub && (sub.status === "canceled" || sub.status === "incomplete_expired")) return { ok: true, created: false, message: "That subscription has ended" };
+    if (sub?.trial_end && sub.trial_end * 1000 > Date.now()) trialEndsAt = new Date(sub.trial_end * 1000).toISOString();
   }
 
   // One membership per email: a second payment in the last 30 days for an
@@ -76,7 +79,8 @@ export async function createMembershipFromSession(session: Stripe.Checkout.Sessi
     email,
     plan: plan.id,
     status: "active",
-    amount_cents: session.amount_total ?? plan.priceCents,
+    // A free trial charges nothing today: keep the price they'll pay when it ends.
+    amount_cents: session.amount_total || toNum(md.priceCents) || plan.priceCents,
     currency: (session.currency ?? plan.currency).toLowerCase(),
     stripe_customer_id: typeof session.customer === "string" ? session.customer : null,
     stripe_subscription_id: typeof session.subscription === "string" ? session.subscription : null,
@@ -116,6 +120,7 @@ export async function createMembershipFromSession(session: Stripe.Checkout.Sessi
     referred_by: cleanReferralCode(md.referredBy),
     referral_code: newReferralCode(),
     segment,
+    trial_ends_at: trialEndsAt,
   };
   // The free check rides along in full: if the database is missing a newer
   // optional column (schema.sql not re-run), drop just that column and keep

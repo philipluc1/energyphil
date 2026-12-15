@@ -23,7 +23,7 @@ export default function PrivacyPolicyPage() {
           <h1>Privacy Policy</h1>
           <div className={styles.updated}>Last updated {PRIVACY.lastUpdated}</div>
           <p className={styles.lede}>
-            Utilo is an independent electricity and gas comparison service for Victorian households, operated by{" "}
+            Utilo is an independent electricity and gas comparison service for Victorian households and small businesses, operated by{" "}
             <Fill value={operator} label="business name" /> (ABN <Fill value={ABOUT.abn} label="ABN" />). This policy explains what personal information
             we collect, why, where it goes, and how you can see, correct or delete it. We aim to handle your information in line with the Australian
             Privacy Principles in the Privacy Act 1988.
@@ -37,6 +37,10 @@ export default function PrivacyPolicyPage() {
             <li>We don&apos;t keep photos of your bill. We keep the numbers read from them.</li>
             <li>We never sell your information or share it with retailers, marketers or data brokers. We take no money from retailers.</li>
             <li>Some of the services we use store or process data outside Australia. They&apos;re listed below.</li>
+            <li>
+              If you came to us by clicking one of our ads on Facebook, Instagram or Google, that company&apos;s ad tag runs on our site for 90 days
+              so we can tell which ads work. We never send them your name, email, address, bill or usage.
+            </li>
             <li>You can ask us what we hold, have it corrected, or have it deleted.</li>
           </ul>
         </section>
@@ -107,7 +111,12 @@ export default function PrivacyPolicyPage() {
             To save you typing everything again, the check saves your answers and last result in your browser (local storage) on the device you
             used. This stays on your device and isn&apos;t sent to us unless you ask for your result by email or join. To clear it, use{" "}
             <strong>Start fresh</strong> on the check page, or clear your browser&apos;s site data. If you sign in, your browser also keeps a sign-in
-            session. We don&apos;t use advertising trackers. To count visits we use Vercel Web Analytics, which sets no cookies and doesn&apos;t identify you: it records the page you viewed (without anything after a ? or #, apart from ad campaign tags), the site that sent you, and your country and type of device. We also keep our own count, on our database: a random number for your browser tab (kept only until you close the tab), the pages you viewed (without anything after a ? or #), the site that sent you, and whether you&apos;re on a phone, tablet or computer. It has no name, email or IP address, and it lets us see how many people are on the site and which pages they land on.
+            session. Advertising tags: only if you arrived by clicking one of our ads on Facebook or Instagram (Meta) or Google, that company&apos;s
+            tag runs on our pages for 90 days after the click. It tells them you visited, finished a check, left your email, went to checkout or
+            joined, so they can show our ads to people likely to find them useful. It sets the company&apos;s own cookie and sends them your
+            browser&apos;s usual details (such as your IP address and device); we never send them your name, email, address, bill or usage.
+            It never runs on your dashboard or sign-in pages, and it doesn&apos;t run at all if your browser sends a Global Privacy Control or
+            Do Not Track signal. People who find Utilo themselves don&apos;t get these tags. To count visits we use Vercel Web Analytics, which sets no cookies and doesn&apos;t identify you: it records the page you viewed (without anything after a ? or #, apart from ad campaign tags), the site that sent you, and your country and type of device. We also keep our own count, on our database: a random number for your browser tab (kept only until you close the tab), the pages you viewed (without anything after a ? or #), the site that sent you, and whether you&apos;re on a phone, tablet or computer. It has no name, email or IP address, and it lets us see how many people are on the site and which pages they land on.
           </p>
         </section>
 
@@ -143,6 +152,8 @@ export default function PrivacyPolicyPage() {
               <tr><td>Anthropic</td><td>Reading the figures from bill photos and PDFs</td><td>United States</td></tr>
               <tr><td>Stripe</td><td>Payments and billing</td><td>United States and other regions</td></tr>
               <tr><td>Resend</td><td>Sending emails, and receiving bills members forward to us</td><td>United States</td></tr>
+              <tr><td>Meta (Facebook, Instagram)</td><td>Ad measurement, only if you came from one of our Meta ads (see &quot;On your own device&quot;)</td><td>United States and other regions</td></tr>
+              <tr><td>Google</td><td>Ad measurement, only if you came from one of our Google ads</td><td>United States and other regions</td></tr>
             </tbody>
           </table>
           <p className={styles.tableNote}>

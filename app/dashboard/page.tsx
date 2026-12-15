@@ -16,7 +16,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { DASH_COOKIE, dashCookieValid } from "@/lib/dashAuth";
 import { schemaHealth } from "@/lib/schemaHealth";
-import { businessIds } from "@/lib/segmentStore";
+import { businessIds, trialCounts } from "@/lib/segmentStore";
 import OwnerAnalytics from "./OwnerAnalytics";
 import { atRisk, breakEvenPerMember, channelPayback, funnelWeeks, growthSeries, mrrTrend, periodKeys, planVsActual, priceMix, readsByMonth, renewalsAhead, valueDelivered, type MemberDetail, type SpendRow } from "@/lib/ownerAnalytics";
 import { BASE_TARGETS, PLAN_SOURCE } from "@/lib/planTargets";
@@ -163,6 +163,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const bizLeads = await businessIds(db, "leads");
   const bizActive = allMembers.filter((m) => bizSubs.has(m.id) && m.status === "active").length;
   const bizEver = allMembers.filter((m) => bizSubs.has(m.id)).length;
+  // 15 Dec 2026: free trials (null until the trial_ends_at column is added).
+  const trials = await trialCounts(db);
   return (
     <DashboardCharts stats={stats} subscriberStats={subscriberStats} funnel={funnel} filters={f} leadState={leadState}
       top={<>
@@ -187,6 +189,24 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <div className={styles.statCard}>
             <div className={styles.statValue}>{bizLeads.size}</div>
             <div className={styles.statLabel}>Business free checks saved with an email</div>
+          </div>
+        </div>
+        <div className={styles.sectionHeader}>
+          <span className={styles.sectionTitle}>Free trials</span>
+          <span className={styles.sectionNote}>30 days free, from 15 Dec 2026 (all time). Trial members count as members elsewhere on this page.</span>
+        </div>
+        <div className={styles.statRow}>
+          <div className={styles.statCard}>
+            <div className={styles.statValue}>{trials ? trials.onTrial : "—"}</div>
+            <div className={styles.statLabel}>On a free trial now (nothing paid yet)</div>
+          </div>
+          <div className={styles.statCard}>
+            <div className={styles.statValue}>{trials ? trials.converted : "—"}</div>
+            <div className={styles.statLabel}>Trials that became paying</div>
+          </div>
+          <div className={styles.statCard}>
+            <div className={styles.statValue}>{trials ? trials.dropped : "—"}</div>
+            <div className={styles.statLabel}>Cancelled during or after the trial</div>
           </div>
         </div>
       </>}>

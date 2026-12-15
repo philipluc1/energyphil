@@ -38,7 +38,7 @@ export default function JoinDirect({ cancelPath = "/pricing" }: { cancelPath?: "
 
   return (
     <div className={s.wrap}>
-      <PlanCards onChoose={(id) => void pay(id)} loadingPlan={busy} cta="Choose" dark />
+      <PlanCards onChoose={(id) => void pay(id)} loadingPlan={busy} dark />
       <p className={s.fine}>Pay securely with Stripe; we never see your card. Then snap your bill and your dashboard sets itself up.</p>
       {error && (
         <p className={s.err}>

@@ -135,6 +135,8 @@ interface SubscriberSummary {
   bill_check?: unknown;
   /** Dec 2026: "business" for a small business member. */
   segment?: string | null;
+  /** 15 Dec 2026: the end of a free trial (first charge), if they started on one. */
+  trial_ends_at?: string | null;
 }
 
 interface EpisodeRow {
@@ -367,7 +369,8 @@ export default function AccountPage() {
       const pick = (cols: string) =>
         supabase!.from("subscribers").select(cols).order("created_at", { ascending: false }).limit(1).maybeSingle();
       // Dec 2026: segment (home or business) first; a database without it loads the rest.
-      let { data, error } = await pick(BASE_COLS + PRICING_COLS + NEW_COLS + ", bill_check, segment");
+      let { data, error } = await pick(BASE_COLS + PRICING_COLS + NEW_COLS + ", bill_check, segment, trial_ends_at");
+      if (error && /column|schema cache/i.test(error.message ?? "")) ({ data, error } = await pick(BASE_COLS + PRICING_COLS + NEW_COLS + ", bill_check, segment"));
       if (error && /column|schema cache/i.test(error.message ?? "")) ({ data, error } = await pick(BASE_COLS + PRICING_COLS + NEW_COLS + ", bill_check"));
       // Database without the newest columns yet? Load everything else.
       if (error && /column|schema cache/i.test(error.message ?? "")) ({ data, error } = await pick(BASE_COLS + PRICING_COLS + ", bill_check"));
@@ -508,6 +511,10 @@ export default function AccountPage() {
   const isBiz = sub?.status === "active" && sub?.segment === "business";
   const bizPlans = useBusinessPlans(isBiz);
   const bizWait = isBiz && bizPlans === null;
+  // 15 Dec 2026: on the free trial (nothing charged yet).
+  // Compared by day (YYYY-MM-DD strings), so render stays pure: today's date is read once when the page loads.
+  const [today] = useState(() => new Date().toISOString().slice(0, 10));
+  const onTrial = !!sub?.trial_ends_at && sub.trial_ends_at.slice(0, 10) > today;
   const tariffPlan = useMemo(() => {
     if (!sub?.baseline_retailer || !sub?.baseline_plan_name || !sub?.distributor) return null;
     return findPlanRow(sub.baseline_retailer, sub.baseline_plan_name, sub.distributor, isBiz ? bizPlans ?? [] : undefined);
@@ -1533,7 +1540,9 @@ export default function AccountPage() {
                                   {sub!.amount_cents !== null ? fmtPrice(sub!.amount_cents) : "—"}
                                   {" · "}
                                   <span className={styles.statusActive}>{statusLabel(sub!.status)}</span>
-                                  {sub!.current_period_end && <> · Renews {fmtDate(sub!.current_period_end)}</>}
+                                  {onTrial
+                                    ? <> · Free trial until {fmtDate(sub!.trial_ends_at!)}</>
+                                    : sub!.current_period_end && <> · Renews {fmtDate(sub!.current_period_end)}</>}
                                 </div>
                                 </div>
                               </div>
@@ -1549,7 +1558,10 @@ export default function AccountPage() {
                             </ul>
                             {/* 14 Nov 2026: how to cancel, in plain view (the plan-switch box no longer shows for yearly members). */}
                             <p className={styles.panelText} style={{ margin: "10px 0 0", fontSize: 13 }}>
-                              To cancel, tap Manage billing. Your membership keeps running to the end of the period you&apos;ve paid for. <Link href="/cancellation-policy">Cancellation Policy</Link>
+                              {onTrial
+                                ? <>Nothing is charged until {fmtDate(sub!.trial_ends_at!)}, then {sub!.amount_cents !== null ? fmtPrice(sub!.amount_cents) : "the yearly price"} a year. To cancel before then and pay nothing, tap Manage billing.{" "}</>
+                                : <>To cancel, tap Manage billing. Your membership keeps running to the end of the period you&apos;ve paid for.{" "}</>}
+                              <Link href="/cancellation-policy">Cancellation Policy</Link>
                             </p>
                           </section>
                           <MemberSettings />

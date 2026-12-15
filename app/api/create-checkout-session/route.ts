@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cleanBillCheck } from "@/lib/billCheck";
 import { stripe } from "@/lib/stripeClient";
-import { findPlan, listPriceNow } from "@/lib/pricingPlans";
+import { TRIAL_DAYS, findPlan, fmtPrice, listPriceNow } from "@/lib/pricingPlans";
 import { SRC_COOKIE, parseSource, sourceValue } from "@/lib/attribution";
 import { ensureFriendCoupon, referrerFor } from "@/lib/referrals";
 import { checkoutGuard } from "@/lib/membershipGuard";
@@ -120,6 +120,13 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  // 15 Dec 2026: the first 30 days free for new members (card now, first charge after the trial).
+  // Not for past members, and not with a friend's $7-off link (that discount applies straight away).
+  const trial = TRIAL_DAYS > 0 && plan.mode === "subscription" && !guard.everMember && !discounts;
+  if (trial) metadata.trial = String(TRIAL_DAYS);
+  metadata.priceCents = String(listPriceNow(plan.id));
+  const trialEnds = new Date(Date.now() + TRIAL_DAYS * 86400000).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: "Australia/Melbourne" });
+
   const origin = req.nextUrl.origin;
 
   try {
@@ -151,9 +158,18 @@ export async function POST(req: NextRequest) {
       ],
       metadata,
       ...(discounts ? { discounts } : {}),
+      ...(trial ? { subscription_data: { trial_period_days: TRIAL_DAYS, metadata }, payment_method_collection: "always" as const } : {}),
       // 6 Nov 2026: say plainly, beside the pay button, that it renews and how to stop it.
       ...(plan.mode === "subscription"
-        ? { custom_text: { submit: { message: `Renews automatically every ${plan.intervalCount === 12 ? "year" : plan.intervalCount === 1 ? "month" : `${plan.intervalCount} months`} until you cancel. Cancel any time from your Utilo dashboard.` } } }
+        ? {
+            custom_text: {
+              submit: {
+                message: trial
+                  ? `Free until ${trialEnds}: nothing is charged today. Then ${fmtPrice(listPriceNow(plan.id))} a year, renewing every year until you cancel. Cancel before ${trialEnds} and you pay nothing. Cancel any time from your Utilo dashboard.`
+                  : `Renews automatically every ${plan.intervalCount === 12 ? "year" : plan.intervalCount === 1 ? "month" : `${plan.intervalCount} months`} until you cancel. Cancel any time from your Utilo dashboard.`,
+              },
+            },
+          }
         : {}),
       // Goes via /api/welcome-link, which signs the new member in and lands them on /welcome.
       success_url: `${origin}/api/welcome-link?session_id={CHECKOUT_SESSION_ID}`,
