@@ -225,6 +225,1221 @@
    "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-United Energy",
    "vdo": 1531,
    "plans": 131
+  },
+  {
+   "date": "2026-11-14",
+   "network": "AusNet Services",
+   "cheapest": 1359,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 133
+  },
+  {
+   "date": "2026-11-14",
+   "network": "Citipower",
+   "cheapest": 1111,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Citipower",
+   "vdo": 1482,
+   "plans": 133
+  },
+  {
+   "date": "2026-11-14",
+   "network": "Jemena",
+   "cheapest": 1181,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Jemena",
+   "vdo": 1564,
+   "plans": 131
+  },
+  {
+   "date": "2026-11-14",
+   "network": "Powercor",
+   "cheapest": 1233,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Powercor",
+   "vdo": 1632,
+   "plans": 131
+  },
+  {
+   "date": "2026-11-14",
+   "network": "United Energy",
+   "cheapest": 1122,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-United Energy",
+   "vdo": 1531,
+   "plans": 131
+  },
+  {
+   "date": "2026-11-15",
+   "network": "AusNet Services",
+   "cheapest": 1359,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 133
+  },
+  {
+   "date": "2026-11-15",
+   "network": "Citipower",
+   "cheapest": 1111,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Citipower",
+   "vdo": 1482,
+   "plans": 133
+  },
+  {
+   "date": "2026-11-15",
+   "network": "Jemena",
+   "cheapest": 1181,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Jemena",
+   "vdo": 1564,
+   "plans": 131
+  },
+  {
+   "date": "2026-11-15",
+   "network": "Powercor",
+   "cheapest": 1233,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Powercor",
+   "vdo": 1632,
+   "plans": 131
+  },
+  {
+   "date": "2026-11-15",
+   "network": "United Energy",
+   "cheapest": 1122,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-United Energy",
+   "vdo": 1531,
+   "plans": 131
+  },
+  {
+   "date": "2026-11-17",
+   "network": "AusNet Services",
+   "cheapest": 1359,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 133
+  },
+  {
+   "date": "2026-11-17",
+   "network": "Citipower",
+   "cheapest": 1111,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Citipower",
+   "vdo": 1482,
+   "plans": 133
+  },
+  {
+   "date": "2026-11-17",
+   "network": "Jemena",
+   "cheapest": 1181,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Jemena",
+   "vdo": 1564,
+   "plans": 131
+  },
+  {
+   "date": "2026-11-17",
+   "network": "Powercor",
+   "cheapest": 1233,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Powercor",
+   "vdo": 1632,
+   "plans": 131
+  },
+  {
+   "date": "2026-11-17",
+   "network": "United Energy",
+   "cheapest": 1122,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-United Energy",
+   "vdo": 1531,
+   "plans": 131
+  },
+  {
+   "date": "2026-11-18",
+   "network": "AusNet Services",
+   "cheapest": 1359,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 133
+  },
+  {
+   "date": "2026-11-18",
+   "network": "Citipower",
+   "cheapest": 1111,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Citipower",
+   "vdo": 1482,
+   "plans": 133
+  },
+  {
+   "date": "2026-11-18",
+   "network": "Jemena",
+   "cheapest": 1181,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Jemena",
+   "vdo": 1564,
+   "plans": 131
+  },
+  {
+   "date": "2026-11-18",
+   "network": "Powercor",
+   "cheapest": 1233,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Powercor",
+   "vdo": 1632,
+   "plans": 131
+  },
+  {
+   "date": "2026-11-18",
+   "network": "United Energy",
+   "cheapest": 1122,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-United Energy",
+   "vdo": 1531,
+   "plans": 131
+  },
+  {
+   "date": "2026-11-19",
+   "network": "AusNet Services",
+   "cheapest": 1359,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 133
+  },
+  {
+   "date": "2026-11-19",
+   "network": "Citipower",
+   "cheapest": 1111,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Citipower",
+   "vdo": 1482,
+   "plans": 133
+  },
+  {
+   "date": "2026-11-19",
+   "network": "Jemena",
+   "cheapest": 1181,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Jemena",
+   "vdo": 1564,
+   "plans": 131
+  },
+  {
+   "date": "2026-11-19",
+   "network": "Powercor",
+   "cheapest": 1233,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Powercor",
+   "vdo": 1632,
+   "plans": 131
+  },
+  {
+   "date": "2026-11-19",
+   "network": "United Energy",
+   "cheapest": 1122,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-United Energy",
+   "vdo": 1531,
+   "plans": 131
+  },
+  {
+   "date": "2026-11-20",
+   "network": "AusNet Services",
+   "cheapest": 1359,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 136
+  },
+  {
+   "date": "2026-11-20",
+   "network": "Citipower",
+   "cheapest": 1111,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Citipower",
+   "vdo": 1482,
+   "plans": 136
+  },
+  {
+   "date": "2026-11-20",
+   "network": "Jemena",
+   "cheapest": 1181,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Jemena",
+   "vdo": 1564,
+   "plans": 134
+  },
+  {
+   "date": "2026-11-20",
+   "network": "Powercor",
+   "cheapest": 1233,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Powercor",
+   "vdo": 1632,
+   "plans": 134
+  },
+  {
+   "date": "2026-11-20",
+   "network": "United Energy",
+   "cheapest": 1122,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-United Energy",
+   "vdo": 1531,
+   "plans": 134
+  },
+  {
+   "date": "2026-11-21",
+   "network": "AusNet Services",
+   "cheapest": 1359,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-21",
+   "network": "Citipower",
+   "cheapest": 1111,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Citipower",
+   "vdo": 1482,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-21",
+   "network": "Jemena",
+   "cheapest": 1181,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Jemena",
+   "vdo": 1564,
+   "plans": 135
+  },
+  {
+   "date": "2026-11-21",
+   "network": "Powercor",
+   "cheapest": 1233,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-Powercor",
+   "vdo": 1632,
+   "plans": 135
+  },
+  {
+   "date": "2026-11-21",
+   "network": "United Energy",
+   "cheapest": 1122,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential (Flat Rate Without Controlled Load)-United Energy",
+   "vdo": 1531,
+   "plans": 135
+  },
+  {
+   "date": "2026-11-22",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 138
+  },
+  {
+   "date": "2026-11-22",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 138
+  },
+  {
+   "date": "2026-11-22",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 136
+  },
+  {
+   "date": "2026-11-22",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 136
+  },
+  {
+   "date": "2026-11-22",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 136
+  },
+  {
+   "date": "2026-11-24",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 139
+  },
+  {
+   "date": "2026-11-24",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 139
+  },
+  {
+   "date": "2026-11-24",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-24",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-24",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-25",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 139
+  },
+  {
+   "date": "2026-11-25",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 139
+  },
+  {
+   "date": "2026-11-25",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-25",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-25",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-26",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 139
+  },
+  {
+   "date": "2026-11-26",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 139
+  },
+  {
+   "date": "2026-11-26",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-26",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-26",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-27",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 139
+  },
+  {
+   "date": "2026-11-27",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 139
+  },
+  {
+   "date": "2026-11-27",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-27",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-27",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-28",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 139
+  },
+  {
+   "date": "2026-11-28",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 139
+  },
+  {
+   "date": "2026-11-28",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-28",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-28",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-30",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 139
+  },
+  {
+   "date": "2026-11-30",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 139
+  },
+  {
+   "date": "2026-11-30",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-30",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 137
+  },
+  {
+   "date": "2026-11-30",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 137
+  },
+  {
+   "date": "2026-12-01",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 140
+  },
+  {
+   "date": "2026-12-01",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 140
+  },
+  {
+   "date": "2026-12-01",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-01",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-01",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-02",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 140
+  },
+  {
+   "date": "2026-12-02",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 140
+  },
+  {
+   "date": "2026-12-02",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-02",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-02",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-03",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 140
+  },
+  {
+   "date": "2026-12-03",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 140
+  },
+  {
+   "date": "2026-12-03",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-03",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-03",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-05",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 140
+  },
+  {
+   "date": "2026-12-05",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 140
+  },
+  {
+   "date": "2026-12-05",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-05",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-05",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-06",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 140
+  },
+  {
+   "date": "2026-12-06",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 140
+  },
+  {
+   "date": "2026-12-06",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-06",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-06",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-07",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 140
+  },
+  {
+   "date": "2026-12-07",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 140
+  },
+  {
+   "date": "2026-12-07",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-07",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-07",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-08",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 140
+  },
+  {
+   "date": "2026-12-08",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 140
+  },
+  {
+   "date": "2026-12-08",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-08",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-08",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 138
+  },
+  {
+   "date": "2026-12-09",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 137
+  },
+  {
+   "date": "2026-12-09",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 137
+  },
+  {
+   "date": "2026-12-09",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 135
+  },
+  {
+   "date": "2026-12-09",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 135
+  },
+  {
+   "date": "2026-12-09",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 135
+  },
+  {
+   "date": "2026-12-10",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 134
+  },
+  {
+   "date": "2026-12-10",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 134
+  },
+  {
+   "date": "2026-12-10",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-10",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-10",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-11",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 134
+  },
+  {
+   "date": "2026-12-11",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 134
+  },
+  {
+   "date": "2026-12-11",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-11",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-11",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-12",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 134
+  },
+  {
+   "date": "2026-12-12",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 134
+  },
+  {
+   "date": "2026-12-12",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-12",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-12",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-13",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 134
+  },
+  {
+   "date": "2026-12-13",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 134
+  },
+  {
+   "date": "2026-12-13",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-13",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-13",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-14",
+   "network": "AusNet Services",
+   "cheapest": 1115,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - AusNet Services (electricity)",
+   "vdo": 1748,
+   "plans": 134
+  },
+  {
+   "date": "2026-12-14",
+   "network": "Citipower",
+   "cheapest": 889,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Citipower",
+   "vdo": 1482,
+   "plans": 134
+  },
+  {
+   "date": "2026-12-14",
+   "network": "Jemena",
+   "cheapest": 930,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Jemena",
+   "vdo": 1564,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-14",
+   "network": "Powercor",
+   "cheapest": 1013,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - Powercor",
+   "vdo": 1632,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-14",
+   "network": "United Energy",
+   "cheapest": 913,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
+   "vdo": 1531,
+   "plans": 132
   }
  ],
  "gasAbout": "Cheapest gas plan for a gas-heated home (45 GJ a year) on each gas network, and the middle plan of the market for the same use, $ a year incl. GST. Victoria has no default offer for gas.",
@@ -363,6 +1578,735 @@
    "plan": "HomeDeal Connect Gas - Multinet 1",
    "typical": 2106,
    "plans": 148
+  },
+  {
+   "date": "2026-11-14",
+   "zone": "AusNet Services",
+   "cheapest": 1439,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Ausnet West",
+   "typical": 2095,
+   "plans": 171
+  },
+  {
+   "date": "2026-11-14",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1389,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - AGN North",
+   "typical": 2112,
+   "plans": 252
+  },
+  {
+   "date": "2026-11-14",
+   "zone": "Multinet",
+   "cheapest": 1442,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Multinet 1",
+   "typical": 2106,
+   "plans": 148
+  },
+  {
+   "date": "2026-11-15",
+   "zone": "AusNet Services",
+   "cheapest": 1439,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Ausnet West",
+   "typical": 2095,
+   "plans": 171
+  },
+  {
+   "date": "2026-11-15",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1389,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - AGN North",
+   "typical": 2112,
+   "plans": 252
+  },
+  {
+   "date": "2026-11-15",
+   "zone": "Multinet",
+   "cheapest": 1442,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Multinet 1",
+   "typical": 2106,
+   "plans": 148
+  },
+  {
+   "date": "2026-11-17",
+   "zone": "AusNet Services",
+   "cheapest": 1439,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Ausnet West",
+   "typical": 2095,
+   "plans": 171
+  },
+  {
+   "date": "2026-11-17",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1389,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - AGN North",
+   "typical": 2112,
+   "plans": 252
+  },
+  {
+   "date": "2026-11-17",
+   "zone": "Multinet",
+   "cheapest": 1442,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Multinet 1",
+   "typical": 2106,
+   "plans": 148
+  },
+  {
+   "date": "2026-11-18",
+   "zone": "AusNet Services",
+   "cheapest": 1439,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Ausnet West",
+   "typical": 2095,
+   "plans": 171
+  },
+  {
+   "date": "2026-11-18",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1389,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - AGN North",
+   "typical": 2112,
+   "plans": 252
+  },
+  {
+   "date": "2026-11-18",
+   "zone": "Multinet",
+   "cheapest": 1442,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Multinet 1",
+   "typical": 2106,
+   "plans": 148
+  },
+  {
+   "date": "2026-11-19",
+   "zone": "AusNet Services",
+   "cheapest": 1439,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Ausnet West",
+   "typical": 2095,
+   "plans": 172
+  },
+  {
+   "date": "2026-11-19",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1389,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - AGN North",
+   "typical": 2097,
+   "plans": 253
+  },
+  {
+   "date": "2026-11-19",
+   "zone": "Multinet",
+   "cheapest": 1442,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Multinet 1",
+   "typical": 2101,
+   "plans": 149
+  },
+  {
+   "date": "2026-11-20",
+   "zone": "AusNet Services",
+   "cheapest": 1439,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Ausnet West",
+   "typical": 2095,
+   "plans": 172
+  },
+  {
+   "date": "2026-11-20",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1389,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - AGN North",
+   "typical": 2097,
+   "plans": 253
+  },
+  {
+   "date": "2026-11-20",
+   "zone": "Multinet",
+   "cheapest": 1442,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Multinet 1",
+   "typical": 2101,
+   "plans": 149
+  },
+  {
+   "date": "2026-11-21",
+   "zone": "AusNet Services",
+   "cheapest": 1439,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Ausnet West",
+   "typical": 2095,
+   "plans": 172
+  },
+  {
+   "date": "2026-11-21",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1389,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - AGN North",
+   "typical": 2097,
+   "plans": 253
+  },
+  {
+   "date": "2026-11-21",
+   "zone": "Multinet",
+   "cheapest": 1442,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Multinet 1",
+   "typical": 2101,
+   "plans": 149
+  },
+  {
+   "date": "2026-11-22",
+   "zone": "AusNet Services",
+   "cheapest": 1439,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Ausnet West",
+   "typical": 2095,
+   "plans": 172
+  },
+  {
+   "date": "2026-11-22",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1389,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - AGN North",
+   "typical": 2097,
+   "plans": 253
+  },
+  {
+   "date": "2026-11-22",
+   "zone": "Multinet",
+   "cheapest": 1442,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Multinet 1",
+   "typical": 2101,
+   "plans": 149
+  },
+  {
+   "date": "2026-11-24",
+   "zone": "AusNet Services",
+   "cheapest": 1439,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Ausnet West",
+   "typical": 2095,
+   "plans": 172
+  },
+  {
+   "date": "2026-11-24",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1389,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - AGN North",
+   "typical": 2097,
+   "plans": 253
+  },
+  {
+   "date": "2026-11-24",
+   "zone": "Multinet",
+   "cheapest": 1442,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Multinet 1",
+   "typical": 2101,
+   "plans": 149
+  },
+  {
+   "date": "2026-11-25",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2008,
+   "plans": 172
+  },
+  {
+   "date": "2026-11-25",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2087,
+   "plans": 253
+  },
+  {
+   "date": "2026-11-25",
+   "zone": "Multinet",
+   "cheapest": 1412,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 1951,
+   "plans": 149
+  },
+  {
+   "date": "2026-11-26",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2008,
+   "plans": 172
+  },
+  {
+   "date": "2026-11-26",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2087,
+   "plans": 253
+  },
+  {
+   "date": "2026-11-26",
+   "zone": "Multinet",
+   "cheapest": 1412,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 1951,
+   "plans": 149
+  },
+  {
+   "date": "2026-11-27",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2008,
+   "plans": 172
+  },
+  {
+   "date": "2026-11-27",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2092,
+   "plans": 253
+  },
+  {
+   "date": "2026-11-27",
+   "zone": "Multinet",
+   "cheapest": 1412,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 1951,
+   "plans": 149
+  },
+  {
+   "date": "2026-11-28",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2008,
+   "plans": 172
+  },
+  {
+   "date": "2026-11-28",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2092,
+   "plans": 253
+  },
+  {
+   "date": "2026-11-28",
+   "zone": "Multinet",
+   "cheapest": 1412,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 1951,
+   "plans": 149
+  },
+  {
+   "date": "2026-11-30",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2008,
+   "plans": 172
+  },
+  {
+   "date": "2026-11-30",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2114,
+   "plans": 253
+  },
+  {
+   "date": "2026-11-30",
+   "zone": "Multinet",
+   "cheapest": 1409,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 1951,
+   "plans": 149
+  },
+  {
+   "date": "2026-12-01",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2016,
+   "plans": 171
+  },
+  {
+   "date": "2026-12-01",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2114,
+   "plans": 250
+  },
+  {
+   "date": "2026-12-01",
+   "zone": "Multinet",
+   "cheapest": 1409,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 1951,
+   "plans": 148
+  },
+  {
+   "date": "2026-12-02",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2016,
+   "plans": 171
+  },
+  {
+   "date": "2026-12-02",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2114,
+   "plans": 250
+  },
+  {
+   "date": "2026-12-02",
+   "zone": "Multinet",
+   "cheapest": 1409,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 1951,
+   "plans": 148
+  },
+  {
+   "date": "2026-12-03",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2016,
+   "plans": 171
+  },
+  {
+   "date": "2026-12-03",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2112,
+   "plans": 250
+  },
+  {
+   "date": "2026-12-03",
+   "zone": "Multinet",
+   "cheapest": 1409,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 1951,
+   "plans": 148
+  },
+  {
+   "date": "2026-12-05",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2016,
+   "plans": 171
+  },
+  {
+   "date": "2026-12-05",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2112,
+   "plans": 250
+  },
+  {
+   "date": "2026-12-05",
+   "zone": "Multinet",
+   "cheapest": 1409,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 1951,
+   "plans": 148
+  },
+  {
+   "date": "2026-12-06",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2016,
+   "plans": 171
+  },
+  {
+   "date": "2026-12-06",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2112,
+   "plans": 250
+  },
+  {
+   "date": "2026-12-06",
+   "zone": "Multinet",
+   "cheapest": 1409,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 1951,
+   "plans": 148
+  },
+  {
+   "date": "2026-12-07",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2016,
+   "plans": 171
+  },
+  {
+   "date": "2026-12-07",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2112,
+   "plans": 250
+  },
+  {
+   "date": "2026-12-07",
+   "zone": "Multinet",
+   "cheapest": 1409,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 1951,
+   "plans": 148
+  },
+  {
+   "date": "2026-12-08",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2016,
+   "plans": 171
+  },
+  {
+   "date": "2026-12-08",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2112,
+   "plans": 248
+  },
+  {
+   "date": "2026-12-08",
+   "zone": "Multinet",
+   "cheapest": 1409,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 1951,
+   "plans": 148
+  },
+  {
+   "date": "2026-12-09",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2008,
+   "plans": 156
+  },
+  {
+   "date": "2026-12-09",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2134,
+   "plans": 230
+  },
+  {
+   "date": "2026-12-09",
+   "zone": "Multinet",
+   "cheapest": 1409,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 2027,
+   "plans": 133
+  },
+  {
+   "date": "2026-12-10",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2008,
+   "plans": 155
+  },
+  {
+   "date": "2026-12-10",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2138,
+   "plans": 229
+  },
+  {
+   "date": "2026-12-10",
+   "zone": "Multinet",
+   "cheapest": 1409,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 2052,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-11",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2008,
+   "plans": 155
+  },
+  {
+   "date": "2026-12-11",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2138,
+   "plans": 229
+  },
+  {
+   "date": "2026-12-11",
+   "zone": "Multinet",
+   "cheapest": 1409,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 2052,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-12",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2008,
+   "plans": 155
+  },
+  {
+   "date": "2026-12-12",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2138,
+   "plans": 229
+  },
+  {
+   "date": "2026-12-12",
+   "zone": "Multinet",
+   "cheapest": 1409,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 2052,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-13",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2008,
+   "plans": 155
+  },
+  {
+   "date": "2026-12-13",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2138,
+   "plans": 229
+  },
+  {
+   "date": "2026-12-13",
+   "zone": "Multinet",
+   "cheapest": 1409,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 2052,
+   "plans": 132
+  },
+  {
+   "date": "2026-12-14",
+   "zone": "AusNet Services",
+   "cheapest": 1353,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Adjoining West)-AusNet Services (gas)",
+   "typical": 2008,
+   "plans": 155
+  },
+  {
+   "date": "2026-12-14",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1280,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Murray)-Australian Gas Networks",
+   "typical": 2138,
+   "plans": 229
+  },
+  {
+   "date": "2026-12-14",
+   "zone": "Multinet",
+   "cheapest": 1409,
+   "retailer": "GloBird Energy",
+   "plan": "GloBird FULLHOUSE Residential(Melbourne Metropolitan Area)-Multinet",
+   "typical": 2052,
+   "plans": 132
   }
  ]
 }
