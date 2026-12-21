@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { parsePlan } from "./pull-plans.mjs";
+import { parsePlan, tariffOutline, whyNotPriced } from "./pull-plans.mjs";
 const tou = { electricityContract: { tariffPeriod: [{ rateBlockUType: "timeOfUseRates", dailySupplyCharges: "1.0842",
   timeOfUseRates: [{ type: "PEAK", rates: [{ unitPrice: "0.4028" }] }, { type: "OFF_PEAK", rates: [{ unitPrice: "0.1487" }] }, { type: "SHOULDER", rates: [{ unitPrice: "0.1911" }] }] }],
   controlledLoad: [{ singleRate: { rates: [{ unitPrice: "0.1869" }] } }], solarFeedInTariff: [{ singleTariff: { rates: [{ unitPrice: "0.01" }] } }] } };
@@ -7,6 +7,31 @@ assert.deepEqual(parsePlan(tou), { supply: 1.19262, anytime: null, peak: 0.44308
 const single = { electricityContract: { tariffPeriod: [{ rateBlockUType: "singleRate", dailySupplyCharges: "1.1658", singleRate: { rates: [{ unitPrice: "0.2907" }] } }] } };
 assert.deepEqual(parsePlan(single), { supply: 1.28238, anytime: 0.31977, peak: null, shoulder: null, offpeak: null, cl: null, solarFit: null, demand: null });
 assert.equal(parsePlan({ electricityContract: { tariffPeriod: [{ rateBlockUType: "demandCharges", dailySupplyCharges: "1" }] } }), null);
+// 21 Dec 2026: every plan the reader can't price says why, and the reason agrees with parsePlan.
+{
+  const p0 = single.electricityContract.tariffPeriod[0];
+  const cases = [
+    [tou, null],
+    [single, null],
+    [{}, "no electricity contract"],
+    [{ electricityContract: {} }, "no tariff period"],
+    [{ electricityContract: { tariffPeriod: [{ rateBlockUType: "demandCharges", dailySupplyCharges: "1" }] } }, 'rate block "demandCharges"'],
+    [{ electricityContract: { tariffPeriod: [{ ...p0, dailySupplyCharges: undefined, dailySupplyChargeType: "BAND", bandedDailySupplyCharges: [{ unitPrice: "1.1" }] }] } }, "no single daily supply charge (supply type: BAND)"],
+    [{ electricityContract: { tariffPeriod: [{ rateBlockUType: "singleRate", dailySupplyCharges: "1", singleRate: { rates: [] } }] } }, "single rate with no unit price"],
+    [{ electricityContract: { tariffPeriod: [{ rateBlockUType: "timeOfUseRates", dailySupplyCharges: "1", timeOfUseRates: [{ type: "OFF_PEAK", rates: [{ unitPrice: "0.2" }] }, { type: "SHOULDER", rates: [{ unitPrice: "0.25" }] }] }] } }, "time of use with no priced PEAK band (bands: OFF_PEAK+SHOULDER)"],
+    [{ electricityContract: { tariffPeriod: [{ ...p0, demandCharges: [{ amount: "0.3", measureUnit: "KVA" }] }] } }, "a demand charge that isn't per kW per day or month"],
+    [{ ...single, displayName: "Origin Basic (Residential Demand)" }, "named a demand plan but no demand charge published"],
+  ];
+  for (const [plan, why] of cases) {
+    assert.equal(whyNotPriced(plan), why);
+    assert.equal(parsePlan(plan) === null, why !== null, `parsePlan and whyNotPriced agree: ${why}`);
+  }
+  const outline = tariffOutline(tou);
+  assert.match(outline, /"tariffPeriods":1/);
+  assert.match(outline, /"rateBlockUType":"timeOfUseRates"/);
+  assert.match(outline, /\(\+2 more\)/); // three bands: the first, then how many more
+  assert.ok(tariffOutline({ electricityContract: { tariffPeriod: [{ note: "x".repeat(5000), list: Array.from({ length: 400 }, (_, i) => ({ i, text: "y".repeat(100) })) }] } }).length <= 900);
+}
 // A single rate with a demand charge beside it keeps the charge as $/kW/day (GST added), so the
 // site can price it for a home whose bill shows its max demand; a monthly charge is scaled to a day.
 const withDemand = { electricityContract: { tariffPeriod: [{ ...single.electricityContract.tariffPeriod[0], demandCharges: [{ amount: "0.3", measureUnit: "KW" }] }] } };

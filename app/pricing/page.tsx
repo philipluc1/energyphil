@@ -5,7 +5,7 @@ import PlanBand from "../components/PlanBand";
 import SiteHeader from "../components/SiteHeader";
 import Icon from "../components/Icon";
 import InfoTip from "../components/InfoTip";
-import { PLUS_NAME, plusValue, FOUNDING_OFFER, SPECIAL_NAME, foundingLine, regularPrice, fmtPrice, perWeekWords } from "@/lib/pricingPlans";
+import { BUSINESS_PLUS_NAME, PLUS_NAME, plusValue, FOUNDING_OFFER, SPECIAL_NAME, foundingLine, regularPrice, fmtPrice, perWeekWords, yearlyPrice } from "@/lib/pricingPlans";
 
 // Re-built every hour, so the New Year special ends on time without a deploy.
 export const revalidate = 3600;
@@ -51,6 +51,11 @@ export default function PricingPage() {
             <div className={p.vBox}><b>{v.perWeek}</b><span>a week</span></div>
           </div>
           {FOUNDING_OFFER && <p className={p.founding}>{foundingLine()} Cancel any time from your dashboard.</p>}
+          {/* 21 Dec 2026: this page is the home price. A business has its own membership and price. */}
+          <p className={p.bizNote}>
+            <Icon name="store" size={16} />
+            <span>These are home prices. Running a small business? <Link href="/business">{BUSINESS_PLUS_NAME} is {yearlyPrice("business").annual} a&nbsp;year&nbsp;→</Link></span>
+          </p>
         </section>
 
         <section className={p.compare} aria-label="Free check compared with Utilo Plus" data-motion="" data-stagger=":scope > div">

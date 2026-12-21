@@ -6,6 +6,7 @@ import { leadInvite } from "@/lib/emailTemplates";
 import { firstNameOf } from "@/lib/emailParts";
 import { logAdmin } from "@/lib/adminMembers";
 import { inviteBlock } from "@/lib/leadInvite";
+import { segmentOfRow } from "@/lib/segmentStore";
 
 // Owner dashboard (2 Nov 2026): send one personal "want us to keep watching?"
 // email to a lead who got a result but didn't join. Guard rails for the Spam
@@ -45,6 +46,8 @@ export async function POST(req: NextRequest) {
 
   const e = leadInvite({
     origin: process.env.SITE_URL || req.nextUrl.origin,
+    // 21 Dec 2026: a business lead is invited at the business price.
+    business: (await segmentOfRow(db, "leads", latest.id)) === "business",
     retailer: latest.best_retailer,
     planName: latest.best_plan_name,
     yearly,

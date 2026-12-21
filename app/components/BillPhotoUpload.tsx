@@ -72,7 +72,10 @@ export default function BillPhotoUpload({
   stripSub,
   children,
   highlight,
+  business = false,
 }: {
+  /** Hero only (21 Dec 2026): a business check, so the big panel says "business bill". */
+  business?: boolean;
   /** Hero only: a line under the points (the savings on today's prices). */
   highlight?: React.ReactNode;
   /** Hero only: other ways in (no bill, type it in), shown inside the card under the photo buttons. */
@@ -305,7 +308,7 @@ export default function BillPhotoUpload({
         </div>
         <div className={snap.body}>
           <span className={snap.kicker}>Takes about 30 seconds</span>
-          <h1 className={snap.title}>{fuel === "gas" ? "Start with a photo of your gas bill" : "Start with a photo of your bill"}</h1>
+          <h1 className={snap.title}>{fuel === "gas" ? "Start with a photo of your gas bill" : business ? "Start with a photo of your business bill" : "Start with a photo of your bill"}</h1>
           {fuel === "gas" ? (
             <ul className={snap.points}>
               <li>We read your network, the days and the <b>megajoules (MJ) you used</b></li>

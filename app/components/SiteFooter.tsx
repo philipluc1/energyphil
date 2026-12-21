@@ -26,6 +26,7 @@ export default function SiteFooter() {
             <h3>Check</h3>
             <Link href="/check">Electricity</Link>
             <Link href="/gas">Gas</Link>
+            <Link href="/electricity">Cheapest plans</Link>
             <Link href="/ev">EV plans</Link>
             <Link href="/market">Market changes</Link>
             <Link href="/loyalty-tax">The loyalty tax</Link>
@@ -34,6 +35,7 @@ export default function SiteFooter() {
             <h3>{PLUS_NAME}</h3>
             <Link href="/pricing">Pricing</Link>
             <Link href="/learn">How it works</Link>
+            <Link href="/guides">Guides</Link>
             <Link href="/faq">Questions</Link>
             <Link href="/account">Member login</Link>
           </div>

@@ -39,7 +39,9 @@ export default function WelcomePage() {
       const q = new URLSearchParams(window.location.search);
       if (q.get("check_email") !== "1" || window.sessionStorage.getItem("utilo.adjoin")) return;
       window.sessionStorage.setItem("utilo.adjoin", "1");
-      adEvent(q.get("t") === "1" ? "StartTrial" : "Subscribe", { value: listPriceNow("annual") / 100 });
+      // The price they joined at, passed back from Stripe; the home list price if it's missing.
+      const paid = Number(q.get("v"));
+      adEvent(q.get("t") === "1" ? "StartTrial" : "Subscribe", { value: (paid > 0 && paid < 100000 ? paid : listPriceNow("annual")) / 100 });
     } catch { /* never in the way of joining */ }
   }, []);
 

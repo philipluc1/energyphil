@@ -33,7 +33,9 @@ export async function GET(req: NextRequest) {
 
     const redirectTo = `${origin}/welcome`;
     // 15 Dec 2026: tells the welcome page (and the ad pixels) this join started a free trial.
-    const t = session.metadata?.trial ? "&t=1" : "";
+    // 21 Dec 2026: and the price they joined at (a business pays the business price), so the ads report the right value.
+    const cents = Number(session.metadata?.priceCents);
+    const t = `${session.metadata?.trial ? "&t=1" : ""}${Number.isFinite(cents) && cents > 0 ? `&v=${Math.round(cents)}` : ""}`;
     // The member's unsubscribe link for the welcome email (the row was saved by the webhook).
     const subRow = supabaseAdmin ? (await supabaseAdmin.from("subscribers").select("id").eq("email", email).order("created_at", { ascending: false }).limit(1).maybeSingle()).data : null;
     const unsubscribeUrl = subRow?.id ? `${origin}/api/unsubscribe?type=subscriber&id=${subRow.id}` : null;

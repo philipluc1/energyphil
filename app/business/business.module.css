@@ -15,3 +15,20 @@
 .ghost { font-weight: 800; font-size: 15px; color: var(--navy-accent-text, #22306e); text-decoration: underline; text-underline-offset: 3px; }
 .note { margin: 18px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); font-size: 14px; line-height: 1.55; color: var(--grey); }
 .note b { color: var(--ink); }
+
+/* 21 Dec 2026: Utilo Plus for Business, with its price and how it differs from home. */
+.plan { margin: 22px 0 0; padding: 22px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); }
+.planKicker { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #fff3d6; color: #8a5300; font-size: 13px; font-weight: 900; }
+.plan h2 { margin: 12px 0 6px; font-size: 22px; font-weight: 900; color: var(--ink); text-wrap: balance; }
+.planPrice { margin: 0; font-size: 16px; color: var(--ink); }
+.planPrice b { font-size: 30px; font-weight: 900; letter-spacing: -0.01em; }
+.planPrice span { display: block; margin-top: 2px; font-size: 15px; color: var(--grey); }
+.planSub { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--grey); }
+.diff { width: 100%; margin: 18px 0 0; border-collapse: collapse; font-size: 14px; line-height: 1.4; }
+.diff caption { text-align: left; padding: 0 0 8px; font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; color: var(--grey); }
+.diff th, .diff td { padding: 10px 10px; text-align: left; vertical-align: top; border-top: 1px solid var(--border); color: var(--grey); }
+.diff thead th, .diff thead td { border-top: 0; font-size: 13px; font-weight: 900; color: var(--ink); }
+.diff tbody th { width: 30%; padding-left: 0; font-weight: 800; color: var(--ink); }
+.diff .diffBiz { background: #fff8e8; color: var(--ink); font-weight: 800; }
+.diff thead .diffBiz { border-radius: 10px 10px 0 0; }
+.diff tbody tr:last-child .diffBiz { border-radius: 0 0 10px 10px; }

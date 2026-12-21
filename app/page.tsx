@@ -29,9 +29,11 @@ import SiteFooter from "./components/SiteFooter";
 
 // 7 Nov 2026: the Google snippet. A title under 60 characters that says what you get, and a
 // description that reads like the page (Google swaps in footer text when the two don't match).
+// 21 Dec 2026: the title now uses the words people type ("compare electricity and gas plans in
+// Victoria"), not "bill check", which nobody searches for.
 export const metadata = pageMeta({
-  title: "Utilo: free power and gas bill check for Victorian homes",
-  description: "Snap your electricity or gas bill and see the cheapest plan for your home in about a minute, priced on your own usage. Free, no account, no calls. Utilo Plus re-checks it every morning.",
+  title: "Compare electricity and gas plans in Victoria | Utilo",
+  description: "Compare Victorian electricity and gas plans against your own bill. Snap your bill and see the cheapest plan for your home in about a minute. Free, no account, no calls.",
   path: "/",
   absoluteTitle: true,
 });
@@ -95,18 +97,29 @@ export default function Home() {
           <Image src={heroPhoto} alt="" fill priority placeholder="blur" sizes="100vw" className={h.introPhoto} />
           <div className={h.introInner}>
           <div className={h.introLogo}><Wordmark ink="#FFFFFF" animate="hero" /></div>
+          {/* 20 Dec 2026: the headline says what you do and what you get; the line under it leads with
+              the one thing the big comparison sites can't say. */}
           <h1 id="home-h1" className={h.introH1}>
-            Stop overpaying. <span className={h.introAccent}>Start saving.</span>
+            Snap your power bill. <span className={h.introAccent}>See every cheaper plan.</span>
           </h1>
+          {/* 21 Dec 2026: the line under the headline carries the words people search for, then the difference. */}
+          <p className={h.introSub}>Compare Victorian electricity and gas plans on your own bill. Independent: <b>$0 from retailers</b>.</p>
           <div className={h.introCard}>
             {/* 12 Nov 2026 (Phil): "Upload" on a computer; "Snap or upload" on a phone. */}
             <Link href="/check" className={h.primary}>
               <span className={h.onDesk}><Icon name="upload" size={20} /> Upload my bill, free</span>
               <span className={h.onPhone}><Icon name="camera" size={20} /> Snap or upload my bill, free</span>
             </Link>
+            {/* 20 Dec 2026: what happens to the photo, right under the button. Same promise as the Privacy Policy. */}
+            <p className={h.introPrivacy}>
+              <Icon name="lock" size={16} />
+              <span><b>We don&apos;t keep your bill photo.</b> Only the numbers read from it, never shared with retailers.</span>
+            </p>
             {/* No bill to hand: the postcode, then a few questions. */}
             <div className={h.pcStart}><PostcodeStart /></div>
-            <p className={h.introFine}>Power or gas, photo or PDF. <b>Proudly Australian, here to help homes and small businesses stop overpaying.</b> <Link href="/business" className={h.introBiz}>Business? Check business plans →</Link></p>
+            {/* 20 Dec 2026: the business door is a button, not a small link under the fine print. */}
+            <Link href="/business" className={h.introBizBtn}><Icon name="store" size={18} /> Business? Check your business power <span aria-hidden="true">→</span></Link>
+            <p className={h.introFine}>Power or gas, photo or PDF. <b>Proudly Australian, here to help homes and small businesses stop overpaying.</b></p>
           </div>
           {/* 14 Nov 2026 (Phil): the live numbers, one slim row in the navy on phone and desktop. */}
           <ul className={h.liveRow} aria-label="Utilo today">
@@ -126,6 +139,28 @@ export default function Home() {
       <main className={h.page}>
         <SourceBanner />
 
+        {/* 20 Dec 2026: who is behind Utilo, straight after the first screen. No photo: an initial instead.
+            Shown once lib/about.ts has a name and a story. */}
+        {hasFounderStory && (
+          <section className={h.section} aria-labelledby="founder-h2">
+            <div className={h.founder}>
+              {ABOUT.photo ? (
+                <div className={h.founderPhoto}><Image src={ABOUT.photo} alt={ABOUT.founderName} width={120} height={120} /></div>
+              ) : (
+                <div className={h.founderInitial} aria-hidden="true">{ABOUT.founderName.charAt(0)}</div>
+              )}
+              <div>
+                <p className={h.founderKicker}>A note from the person behind {SITE_NAME}</p>
+                <h2 id="founder-h2" className={h.h2}>Hi, I&apos;m {ABOUT.founderName}.</h2>
+                {ABOUT.story.map((para, i) => <p key={i} className={h.story}>{para}</p>)}
+                {ABOUT.contactEmail && (
+                  <p className={h.story}>Got a question? Email <a href={`mailto:${ABOUT.contactEmail}`}>{ABOUT.contactEmail}</a> and I&apos;ll answer it myself.</p>
+                )}
+                <p className={h.sign}>{ABOUT.founderName}, {ABOUT.founderRole}{ABOUT.location ? ` · ${ABOUT.location}` : ""}</p>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* 3. How it works, as pictures. */}
         <section id="steps" className={h.section} data-motion="" data-stagger="h2, li">
@@ -208,21 +243,6 @@ export default function Home() {
 
         {/* 5a. iPhone and Android apps, coming (12 Nov 2026). */}
         <AppComing />
-
-        {hasFounderStory && (
-          <section className={h.section}>
-            <div className={h.founder}>
-              {ABOUT.photo && (
-                <div className={h.founderPhoto}><Image src={ABOUT.photo} alt={ABOUT.founderName} width={120} height={120} /></div>
-              )}
-              <div>
-                <h2 className={h.h2}>Why I built this</h2>
-                {ABOUT.story.map((para, i) => <p key={i} className={h.story}>{para}</p>)}
-                <p className={h.sign}>{ABOUT.founderName}, {ABOUT.founderRole}</p>
-              </div>
-            </div>
-          </section>
-        )}
 
         <SiteFooter />
       </main>

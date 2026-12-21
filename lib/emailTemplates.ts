@@ -13,7 +13,7 @@ import { RETAILER_LINKS } from "./retailerLinks";
 import { namesList } from "./stickyPick";
 import { sameRetailer } from "./sameRetailer";
 import { REFERRAL_CREDIT_CENTS, REFERRAL_FRIEND_CENTS, referralDollars } from "./referralOffer";
-import { FOUNDING_OFFER, SPECIAL_ENDS_LABEL, SPECIAL_ENDS_SHORT, fmtPrice, plusValue, regularPrice, timesPrice } from "./pricingPlans";
+import { FOUNDING_OFFER, SPECIAL_ENDS_LABEL, SPECIAL_ENDS_SHORT, fmtPrice, plusNameFor, plusValue, regularPrice, timesPrice, yearlyPrice } from "./pricingPlans";
 import { C, lessonLine, alertPreview, billVsBest, iconRow, iconRows, joinCard, pains, plusMorning, sameRetailerBonus, pillars, youVsUs, screen, miniVerdict, plusAnimation, stars, bigFigure, endTimeline, keepBg, keepWhite, button, chips, columns, countdown, glance, glanceRow, greet, hBars, heading, firstNameOf, heroPanel, legend, miniBars, money, moneyHero, note, planCard, signOff, statRow, statusBox, step, steps, tiles, tip, unsubscribe, versus, yearStrip } from "./emailParts";
 import type { SummaryFacts } from "./monthlySummary";
 import { middayWorthIt } from "./monthlySummary";
@@ -27,6 +27,27 @@ const retailerLink = (r: string) => (RETAILER_LINKS[r] ? { label: `See the plan 
 /* ---------- 1. Your result (sent straight after a free check) ----------
    The cheapest plan by name (FREE_SHOWS_NAMES, 1 Nov 2026), the same as on
    the results page; then why Plus keeps watching. */
+/**
+ * 21 Dec 2026: the price, name and links for an email to someone who ran a
+ * free check. A business sees the business price with no sale price beside it,
+ * and its links go back to the business page: a business joins from its own
+ * business result, so it is priced on business plans. A home is unchanged.
+ */
+function offerFor(origin: string, business?: boolean) {
+  const seg = business ? ("business" as const) : ("home" as const);
+  const y = yearlyPrice(seg);
+  return {
+    seg,
+    name: plusNameFor(seg),
+    annual: y.annual,
+    perWeek: y.perWeek,
+    founding: FOUNDING_OFFER && !business,
+    regular: business ? null : regularPrice("annual"),
+    joinPath: business ? "/business" : "/pricing",
+    checkPath: business ? "/check?for=business" : "/check",
+  };
+}
+
 export function resultEmail(i: {
   origin: string;
   retailer: string;
@@ -52,6 +73,7 @@ export function resultEmail(i: {
   const worth = i.yearly >= WORTH_SWITCHING_PER_YEAR;
   const same = worth && FREE_SHOWS_NAMES && i.vsBill && sameRetailer(i.currentRetailer, i.retailer);
   const v = plusValue();
+  const o = offerFor(i.origin, i.business);
   const subject = worth ? `Your result: about ${money(i.yearly)} a year` : "Your Utilo result";
   const title = worth ? (i.vsBill ? "You could pay less." : "Here's your result.") : "You're on a good deal.";
   const nowWord = i.vsBill ? "Your bill" : i.gas ? "A typical gas plan" : "Default offer";
@@ -61,7 +83,7 @@ export function resultEmail(i: {
         retailer: FREE_SHOWS_NAMES ? i.retailer : "Utilo Plus shows which retailer",
         planName: FREE_SHOWS_NAMES ? i.planName : "The plan name, rates and sign-up conditions are on your dashboard.",
         figure: { amount: i.yearly, after: i.vsBill ? "a year less than your bill." : i.gas ? "a year less than a typical gas plan." : "a year less than the default offer." },
-        link: FREE_SHOWS_NAMES ? retailerLink(i.retailer) : { label: "Unlock the cheapest plans", url: `${i.origin}/pricing` },
+        link: FREE_SHOWS_NAMES ? retailerLink(i.retailer) : { label: "Unlock the cheapest plans", url: `${i.origin}${o.joinPath}` },
       })
     : statusBox({ kicker: "Your result", headline: "Nothing beats it by enough to bother", body: `The cheapest plan we found saves less than ${money(WORTH_SWITCHING_PER_YEAR)} a year. Stay put.`, tone: "green" });
 
@@ -105,13 +127,14 @@ export function resultEmail(i: {
       { n: "23.1c", label: "peak, 17.8c off-peak, 112c a day: rates nobody can read", fix: "We turn your bill into plain English: what you used, what each part cost, and where the money went." },
       { n: "+$61", label: "on the bill, and nobody says why", fix: "Every bill you send, we show what changed since the last one, in dollars: usage, prices, days, a concession or rebate gone. A late fee or missed discount, we tell you what to say to get it back." },
     ])}
-    ${plusMorning(i.origin, `${i.origin}/pricing`)}
+    ${plusMorning(i.origin, `${i.origin}${o.joinPath}`)}
     ${joinCard({
-      url: `${i.origin}/pricing`,
-      special: FOUNDING_OFFER ? "Founding price" : null,
-      regular: regularPrice("annual") ? fmtPrice(regularPrice("annual")!) : null,
-      annual: v.annual, perWeek: v.perWeek, monthly: v.monthly,
-      times: worth ? timesPrice(i.yearly) : null, saving: worth ? i.yearly : null,
+      url: `${i.origin}${o.joinPath}`,
+      name: o.name,
+      special: o.founding ? "Founding price" : null,
+      regular: o.regular ? fmtPrice(o.regular) : null,
+      annual: o.annual, perWeek: o.perWeek, monthly: v.monthly,
+      times: worth ? timesPrice(i.yearly, o.seg) : null, saving: worth ? i.yearly : null,
       ticks: ["Every plan re-checked against your bill, every morning", i.business ? "Victoria's small business plans, one membership" : "Power and gas, one membership", "We never call, and we never switch you. Cancel any time."],
     })}
     ${note(`${esc(PRICE_CHANGE_CLAUSE)}`)}
@@ -131,9 +154,11 @@ export function followUpMembership(i: {
   nowYear?: number | null;
   bestYear?: number | null;
   vsBill?: boolean;
+  /** A small business check: the business price and name. */
+  business?: boolean;
 }): Email {
-  const v = plusValue();
-  const ra = regularPrice("annual");
+  const o = offerFor(i.origin, i.business);
+  const ra = o.regular;
   const gap = i.nowYear && i.bestYear ? i.nowYear - i.bestYear : 0;
   const theirCheck = i.nowYear && i.bestYear && gap >= 1
     ? `${heading("Your check, 3 days ago")}${versus({
@@ -147,15 +172,15 @@ export function followUpMembership(i: {
     ${greet(i.name)}
     <p>A few days ago you checked your energy plan with Utilo. Here's what happens next, and how we'd keep watching it for you.</p>
     ${theirCheck}
-    ${heroPanel({ pill: "Utilo Plus", headline: "Cheapest today isn't cheapest forever.", body: "Retailers change their plans through the year, and most discounts end after the first year. We watch, so you don't have to." })}
-    ${heading("Your next 12 months with Utilo Plus")}
+    ${heroPanel({ pill: o.name, headline: "Cheapest today isn't cheapest forever.", body: "Retailers change their plans through the year, and most discounts end after the first year. We watch, so you don't have to." })}
+    ${heading(`Your next 12 months with ${o.name}`)}
     ${yearStrip(melbMonth)}
     ${alertPreview({ title: "A cheaper plan for you", body: `A plan on your network now beats your pick by about ${money(120)} a year. Tap to see it.` })}
     ${statRow([
-      { big: v.annual, small: FOUNDING_OFFER ? `a year, founding price${ra ? ` (${fmtPrice(ra)} for new members from ${SPECIAL_ENDS_SHORT})` : ""}` : "a year", tone: "green" },
-      { big: v.perWeek, small: "a week", tone: "navy" },
+      { big: o.annual, small: o.founding ? `a year, founding price${ra ? ` (${fmtPrice(ra)} for new members from ${SPECIAL_ENDS_SHORT})` : ""}` : "a year", tone: "green" },
+      { big: o.perWeek, small: "a week", tone: "navy" },
     ])}
-    ${button("See Utilo Plus", `${i.origin}/pricing`)}
+    ${button(`See ${o.name}`, `${i.origin}${o.joinPath}`)}
     <p style="margin:0 0 8px;font-size:13px;color:#5f6b82;">No lock-in: cancel any time. Not a cent from retailers.</p>
     ${unsubscribe(i.unsubscribeUrl, "You're getting this because you checked your plan with Utilo and asked for updates.")}`;
   return {
@@ -166,17 +191,18 @@ export function followUpMembership(i: {
 }
 
 /* ---------- 3. Follow-up, day 7: did you switch? ---------- */
-export function followUpWeek(i: { origin: string; retailer: string | null; planName: string | null; yearly: number | null; unsubscribeUrl: string; nowYear?: number | null; bestYear?: number | null; vsBill?: boolean; name?: string | null }): Email {
+export function followUpWeek(i: { origin: string; retailer: string | null; planName: string | null; yearly: number | null; unsubscribeUrl: string; nowYear?: number | null; bestYear?: number | null; vsBill?: boolean; name?: string | null; business?: boolean }): Email {
   // A year, not a week (1 Nov 2026): "$2 a week" undersold a $119 saving.
   const yearly = i.yearly && i.yearly >= WORTH_SWITCHING_PER_YEAR ? i.yearly : null;
+  const o = offerFor(i.origin, i.business);
   const html = `
     ${greet(i.name)}
-    <p>${FREE_SHOWS_NAMES && i.retailer ? `A week ago we found a cheaper plan for you with ${esc(i.retailer)}${i.planName ? ` (&ldquo;${esc(i.planName)}&rdquo;)` : ""}.` : "A week ago we found a cheaper plan for you."} Utilo Plus re-checks it every morning and warns you before your discount ends: <a href="${i.origin}/pricing">${plusValue().annual} a year</a>.</p>
+    <p>${FREE_SHOWS_NAMES && i.retailer ? `A week ago we found a cheaper plan for you with ${esc(i.retailer)}${i.planName ? ` (&ldquo;${esc(i.planName)}&rdquo;)` : ""}.` : "A week ago we found a cheaper plan for you."} ${o.name} re-checks it every morning and warns you before your discount ends: <a href="${i.origin}${o.joinPath}">${o.annual} a year</a>.</p>
     ${yearly && i.nowYear && i.bestYear
       ? versus({ before: { label: i.vsBill ? "Staying on your plan" : "The default offer", value: i.nowYear }, after: { label: FREE_SHOWS_NAMES && i.retailer ? `Switching to ${esc(i.retailer)}` : "Switching", value: i.bestYear }, gapLabel: "Staying put costs" })
       : yearly ? bigFigure({ figure: money(yearly), label: "Still on the old plan?", body: `What staying put costs you a year: about ${money(yearly / 12)} every month.`, tone: "amber" }) : ""}
-    ${plusAnimation(i.origin, `${i.origin}/pricing?utm_source=email&utm_medium=drip&utm_campaign=day7`)}
-    ${button("Check again with today's prices", `${i.origin}/check`)}
+    ${plusAnimation(i.origin, `${i.origin}${o.joinPath}?utm_source=email&utm_medium=drip&utm_campaign=day7`)}
+    ${button("Check again with today's prices", `${i.origin}${o.checkPath}`)}
     <p>Already switched? Nice work. This is the last of these emails.</p>
     ${unsubscribe(i.unsubscribeUrl, "You're getting this because you checked your plan with Utilo and asked for updates.")}`;
   return {
@@ -204,11 +230,13 @@ export function leadInvite(i: {
   bestYear?: number | null;
   /** How many plans we price on their network, e.g. 131. */
   plansChecked?: number | null;
+  /** A small business check: the business price and name. */
+  business?: boolean;
 }): Email {
-  const v = plusValue();
+  const o = offerFor(i.origin, i.business);
   const yearly = i.yearly && i.yearly >= 1 ? i.yearly : null;
   const tagged = (path: string) => `${i.origin}${path}${path.includes("?") ? "&" : "?"}utm_source=email&utm_medium=invite&utm_campaign=lead-invite`;
-  const ra = regularPrice("annual");
+  const ra = o.regular;
   const plans = i.plansChecked && i.plansChecked > 10 ? `all ${i.plansChecked} plans` : "every plan";
   const named = FREE_SHOWS_NAMES && i.retailer ? esc(i.retailer) : null;
   const hero = yearly
@@ -218,7 +246,7 @@ export function leadInvite(i: {
           <div style="margin:14px 0 0;font:800 50px/1 Arial,Helvetica,sans-serif;color:${C.amber};letter-spacing:-1px;">${money(yearly)}</div>
           ${keepWhite(`<div style="margin:4px 0 0;font:700 16px/1.4 Arial,Helvetica,sans-serif;color:#ffffff;">a year you could save${named ? ` with ${named}` : ""}.</div>
           <div style="margin:10px 0 0;font:14px/1.5 Arial,Helvetica,sans-serif;color:#ffffff;opacity:0.8;">Prices move all the time. Utilo Plus keeps that saving coming: we check for you every single morning.</div>`)}
-          <table role="presentation" cellspacing="0" cellpadding="0" style="margin:18px 0 0;"><tr><td style="border-radius:999px;background:${C.amber};"><a href="${tagged("/pricing")}" style="display:inline-block;padding:12px 22px;font:800 15px Arial,Helvetica,sans-serif;color:${C.amberInk};text-decoration:none;border-radius:999px;">Keep my saving coming &rarr;</a></td></tr></table>
+          <table role="presentation" cellspacing="0" cellpadding="0" style="margin:18px 0 0;"><tr><td style="border-radius:999px;background:${C.amber};"><a href="${tagged(o.joinPath)}" style="display:inline-block;padding:12px 22px;font:800 15px Arial,Helvetica,sans-serif;color:${C.amberInk};text-decoration:none;border-radius:999px;">Keep my saving coming &rarr;</a></td></tr></table>
         </td></tr>
       </table>`
     : heroPanel({ pill: "Utilo Plus", headline: "We'll watch your energy plan, every morning.", body: "Prices move and discounts end. We keep checking so you don't have to." });
@@ -243,14 +271,14 @@ export function leadInvite(i: {
       { what: "Discount ending", you: "Found on a bigger bill", us: "A month's warning" },
       { what: "1 July price changes", you: "Start again", us: "Re-checked for you" },
     ])}
-    ${plusAnimation(i.origin, tagged("/pricing"))}
+    ${plusAnimation(i.origin, tagged(o.joinPath))}
     ${heroPanel({
-      pill: FOUNDING_OFFER ? "Founding price" : "Utilo Plus",
-      headline: `${ra ? `<s style="opacity:0.55;font-weight:700;">${fmtPrice(ra)}</s> ` : ""}${v.annual} a year: ${v.perWeek} a week`,
-      body: `${yearly && timesPrice(yearly) ? `Your saving is <strong>${timesPrice(yearly)} times</strong> the price. ` : ""}${FOUNDING_OFFER ? "Your price stays locked in while you stay." : ""} Cancel any time. Not a cent from retailers.`,
-      button: { label: "Start Utilo Plus", url: tagged("/pricing") },
+      pill: o.founding ? "Founding price" : o.name,
+      headline: `${ra ? `<s style="opacity:0.55;font-weight:700;">${fmtPrice(ra)}</s> ` : ""}${o.annual} a year: ${o.perWeek} a week`,
+      body: `${yearly && timesPrice(yearly, o.seg) ? `Your saving is <strong>${timesPrice(yearly, o.seg)} times</strong> the price. ` : ""}${o.founding ? "Your price stays locked in while you stay." : ""} Cancel any time. Not a cent from retailers.`,
+      button: { label: `Start ${o.name}`, url: tagged(o.joinPath) },
     })}
-    <p style="margin:0 0 8px;font-size:13px;color:#5f6b82;">Not ready? <a href="${tagged("/check")}">Check again with today's prices</a>, free.</p>
+    <p style="margin:0 0 8px;font-size:13px;color:#5f6b82;">Not ready? <a href="${tagged(o.checkPath)}">Check again with today's prices</a>, free.</p>
     ${unsubscribe(i.unsubscribeUrl, "You're getting this one-off email because you checked your plan with Utilo and asked for your result.")}`;
   return {
     subject: yearly ? `${money(yearly)} a year, checked every morning for you` : "Want us to keep watching your energy plan?",
@@ -276,9 +304,11 @@ export function inviteFollowUp(i: {
   rewards?: { credit: number; points: number; gift: number; discount: number; topCredit: number | null; retailers: number } | null;
   marketChanges?: number | null;
   unsubscribeUrl: string;
+  /** A small business check: the business price and name. */
+  business?: boolean;
 }): Email {
-  const v = plusValue();
-  const ra = regularPrice("annual");
+  const o = offerFor(i.origin, i.business);
+  const ra = o.regular;
   const yearly = i.yearly && i.yearly >= 1 ? i.yearly : null;
   const named = FREE_SHOWS_NAMES && i.retailer ? esc(i.retailer) : "The cheapest plan";
   const tagged = (path: string) => `${i.origin}${path}${path.includes("?") ? "&" : "?"}utm_source=email&utm_medium=invite&utm_campaign=lead-invite-2`;
@@ -340,10 +370,10 @@ export function inviteFollowUp(i: {
     ${heading("And when something changes")}
     ${alertPreview({ title: "Your discount ends in 30 days", body: `${yearly ? `Moving now keeps about ${money(yearly)} a year in your pocket.` : "Here's the plan to move to before it does."} Tap to see it.` })}
     ${heroPanel({
-      pill: FOUNDING_OFFER ? "Founding price" : "Utilo Plus",
-      headline: `${ra ? `<s style="opacity:0.55;font-weight:700;">${fmtPrice(ra)}</s> ` : ""}${v.annual} a year: ${v.perWeek} a week`,
-      body: `Your dashboard is ready the moment you join: no forms, it builds itself from your check.${FOUNDING_OFFER ? " Your price stays locked in while you stay." : ""} Cancel any time. Not a cent from retailers.`,
-      button: { label: "Get my dashboard", url: tagged("/pricing") },
+      pill: o.founding ? "Founding price" : o.name,
+      headline: `${ra ? `<s style="opacity:0.55;font-weight:700;">${fmtPrice(ra)}</s> ` : ""}${o.annual} a year: ${o.perWeek} a week`,
+      body: `Your dashboard is ready the moment you join: no forms, it builds itself from your check.${o.founding ? " Your price stays locked in while you stay." : ""} Cancel any time. Not a cent from retailers.`,
+      button: { label: "Get my dashboard", url: tagged(o.joinPath) },
     })}
     ${unsubscribe(i.unsubscribeUrl, "You're getting this because you checked your plan with Utilo and we invited you to Plus last week. It's the last one about it.")}`;
   return {
@@ -384,14 +414,15 @@ export function cheaperGasForMember(i: { origin: string; retailer: string; planN
 }
 
 /* ---------- 5. Cheaper plan found (free user who opted in) ---------- */
-export function cheaperForLead(i: { origin: string; previousRetailer: string | null; retailer: string; planName: string; yearly: number; unsubscribeUrl: string; offerNote?: string | null; prevYear?: number | null; newYear?: number | null; name?: string | null }): Email {
+export function cheaperForLead(i: { origin: string; previousRetailer: string | null; retailer: string; planName: string; yearly: number; unsubscribeUrl: string; offerNote?: string | null; prevYear?: number | null; newYear?: number | null; name?: string | null; business?: boolean }): Email {
+  const o = offerFor(i.origin, i.business);
   const html = `
     ${greet(i.name)}
-    ${heroPanel({ pill: "Prices moved", headline: `Something cheaper: about ${money(i.yearly)} a year less`, body: "Prices have moved since you checked your plan, and there's now a cheaper one for a home like yours." })}
+    ${heroPanel({ pill: "Prices moved", headline: `Something cheaper: about ${money(i.yearly)} a year less`, body: `Prices have moved since you checked your plan, and there's now a cheaper one for a ${i.business ? "business" : "home"} like yours.` })}
     ${i.prevYear && i.newYear && FREE_SHOWS_NAMES ? versus({ before: { label: i.previousRetailer ? `Your earlier best (${esc(i.previousRetailer)})` : "Your earlier best", value: i.prevYear }, after: { label: esc(i.retailer), value: i.newYear }, gapLabel: "Now cheaper by" }) : ""}
-    ${planCard({ kicker: "New cheapest in your area", retailer: FREE_SHOWS_NAMES ? i.retailer : "Utilo Plus shows which retailer", planName: FREE_SHOWS_NAMES ? i.planName : "The plan, its rates and sign-up conditions are on your dashboard.", figure: { amount: i.yearly, after: "a year cheaper than your earlier best match." }, link: FREE_SHOWS_NAMES ? retailerLink(i.retailer) : { label: "Unlock the cheapest plans", url: `${i.origin}/pricing` }, tone: "amber" })}
-    ${button("Check it with my bill", `${i.origin}/check`)}
-    ${tip(`This is priced on the usage from your earlier check. Utilo Plus watches your own bill every morning and warns you before your discount ends: <a href="${i.origin}/pricing">${plusValue().annual} a year</a>.`)}
+    ${planCard({ kicker: "New cheapest in your area", retailer: FREE_SHOWS_NAMES ? i.retailer : "Utilo Plus shows which retailer", planName: FREE_SHOWS_NAMES ? i.planName : "The plan, its rates and sign-up conditions are on your dashboard.", figure: { amount: i.yearly, after: "a year cheaper than your earlier best match." }, link: FREE_SHOWS_NAMES ? retailerLink(i.retailer) : { label: "Unlock the cheapest plans", url: `${i.origin}${o.joinPath}` }, tone: "amber" })}
+    ${button("Check it with my bill", `${i.origin}${o.checkPath}`)}
+    ${tip(`This is priced on the usage from your earlier check. ${o.name} watches your own bill every morning and warns you before your discount ends: <a href="${i.origin}${o.joinPath}">${o.annual} a year</a>.`)}
     ${note(esc(PRICE_CHANGE_CLAUSE))}
     ${unsubscribe(i.unsubscribeUrl, "You're getting this because you asked to be told about cheaper plans.")}`;
   return { subject: "A cheaper electricity plan just showed up in your area", title: "Prices moved in your favour.", html };

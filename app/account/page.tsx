@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type F
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase, supabaseConfigured } from "@/lib/supabaseClient";
-import { findPlan, fmtPrice, PLUS_NAME, PLUS_SHORT, perWeekWords } from "@/lib/pricingPlans";
+import { findPlan, fmtPrice, PLUS_NAME, PLUS_SHORT, perWeekWords, plusNameFor } from "@/lib/pricingPlans";
 import { accumulatedSavings, mergeChecks, monthlySavings, type SavedCheck } from "@/lib/savings";
 import { RETAILER_COUNT, findPlanRow } from "@/lib/plans";
 import { useBusinessPlans } from "@/lib/useBusinessPlans";
@@ -1124,7 +1124,7 @@ export default function AccountPage() {
               <div className={styles.dashHead}>
                 <div>
                   <h1 className={styles.dashTitle}>{firstName ? `Hi ${firstName}` : "My Dashboard"}</h1>
-                  <p className={styles.signedInAs}>{isMember ? `${PLUS_NAME} · we check your plan every morning` : "Free account"}</p>
+                  <p className={styles.signedInAs}>{isMember ? `${plusNameFor(isBiz ? "business" : "home")} · we check your plan every morning` : "Free account"}</p>
                 </div>
               </div>
 
@@ -1535,7 +1535,7 @@ export default function AccountPage() {
                               <div className={styles.plusHead}>
                                 <span className={`${styles.plusIcon} ${styles.plusIconAmber}`} aria-hidden="true"><Icon name="bolt" size={18} /></span>
                                 <div>
-                                <div className={styles.panelTitle}>{PLUS_NAME} · {findPlan(sub!.plan)?.name ?? sub!.plan}</div>
+                                <div className={styles.panelTitle}>{plusNameFor(isBiz ? "business" : "home")} · {findPlan(sub!.plan)?.name ?? sub!.plan}</div>
                                 <div className={styles.planMeta}>
                                   {sub!.amount_cents !== null ? fmtPrice(sub!.amount_cents) : "—"}
                                   {" · "}

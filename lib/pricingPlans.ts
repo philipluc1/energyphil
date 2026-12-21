@@ -176,6 +176,36 @@ export const PLUS_NAME = "Utilo Plus";
 export const PLUS_SHORT = "Plus";
 
 /**
+ * Utilo Plus for Business (21 Dec 2026, Phil): small businesses pay their own
+ * yearly price. Underneath it is the same yearly plan (plan id "annual"); only
+ * the amount and the name differ, picked from the segment at checkout. There is
+ * no New Year special for business: this is the price. A business that joined
+ * earlier at the home price keeps it, because Stripe keeps each subscription on
+ * the amount it started with. Change the price here and the business page, the
+ * result screen, the checkout and the emails all follow.
+ */
+export type PriceSegment = "home" | "business";
+export const BUSINESS_PLUS_NAME = "Utilo Plus for Business";
+export const BUSINESS_ANNUAL_CENTS = 9900;
+
+/** The name of the paid tier for this customer. */
+export const plusNameFor = (segment: PriceSegment = "home") => (segment === "business" ? BUSINESS_PLUS_NAME : PLUS_NAME);
+
+/** The yearly price shown to this customer, in cents. */
+export function annualCentsFor(segment: PriceSegment = "home"): number {
+  return segment === "business" ? BUSINESS_ANNUAL_CENTS : findPlan("annual")!.priceCents;
+}
+
+/** A yearly price as a weekly figure: "87c" or "$1.90". */
+const perWeekOf = (cents: number) => (cents / 52 < 100 ? `${Math.round(cents / 52)}c` : fmtPrice(Math.round(cents / 52)));
+
+/** The yearly price in words for this customer: "$99", "$1.90", "$99 a year, $1.90 a week". */
+export function yearlyPrice(segment: PriceSegment = "home") {
+  const cents = annualCentsFor(segment);
+  return { cents, annual: fmtPrice(cents), perWeek: perWeekOf(cents), yearLine: `${fmtPrice(cents)} a year, ${perWeekOf(cents)} a week` };
+}
+
+/**
  * The value framing (Phil, 29 Oct 2026): lead with the monthly price, show
  * what it adds up to over a year, then what paying yearly saves. All from the
  * price list, so it can't drift.
@@ -243,6 +273,11 @@ export function listPriceNow(planId: PlanId, t: number = Date.now()): number {
   return REGULAR_PRICES[planId] ?? base;
 }
 
+/** What a new member of this kind pays right now: the business price for a business on the yearly plan, otherwise today's list price. */
+export function listPriceFor(planId: PlanId, segment: PriceSegment = "home", t: number = Date.now()): number {
+  return segment === "business" && planId === "annual" ? BUSINESS_ANNUAL_CENTS : listPriceNow(planId, t);
+}
+
 /** What a plan costs this member: the founding price for founders, otherwise today's list price. */
 export function priceFor(planId: PlanId, founding: boolean): number {
   const list = listPriceNow(planId);
@@ -259,16 +294,16 @@ export function priceFor(planId: PlanId, founding: boolean): number {
  */
 export const TRIAL_DAYS = 30;
 /** "First 30 days free, then $45 a year. Cancel before then and you pay nothing." */
-export function trialLine(planId: PlanId = "annual"): string | null {
+export function trialLine(planId: PlanId = "annual", segment: PriceSegment = "home"): string | null {
   if (TRIAL_DAYS <= 0) return null;
-  return `First ${TRIAL_DAYS} days free, then ${fmtPrice(listPriceNow(planId))} a year. Cancel before then and you pay nothing.`;
+  return `First ${TRIAL_DAYS} days free, then ${fmtPrice(listPriceFor(planId, segment))} a year. Cancel before then and you pay nothing.`;
 }
 /** The join button: "Start 30 days free" while there's a trial. */
 export const joinLabel = (fallback = "Get started") => (TRIAL_DAYS > 0 ? `Start ${TRIAL_DAYS} days free` : fallback);
 
 /** "under $1 a week" while the yearly price allows it, otherwise "about $1.06 a week". */
-export function perWeekWords(): string {
-  const c = findPlan("annual")!.priceCents / 52;
+export function perWeekWords(segment: PriceSegment = "home"): string {
+  const c = annualCentsFor(segment) / 52;
   return c < 100 ? "under $1 a week" : `about $${(c / 100).toFixed(2)} a week`;
 }
 export const foundingLine = () => {
@@ -282,8 +317,8 @@ export const regularFromLine = () => {
 };
 
 /** How many times over a yearly saving pays for the yearly price (1 decimal under 10), or null if under 2×. */
-export function timesPrice(yearlySaving: number): string | null {
-  const x = yearlySaving / (findPlan("annual")!.priceCents / 100);
+export function timesPrice(yearlySaving: number, segment: PriceSegment = "home"): string | null {
+  const x = yearlySaving / (annualCentsFor(segment) / 100);
   if (!(x >= 2)) return null;
   return x >= 10 ? `${Math.floor(x)}` : `${Math.floor(x * 10) / 10}`.replace(/\.0$/, "");
 }

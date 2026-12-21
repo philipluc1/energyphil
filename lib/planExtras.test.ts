@@ -109,5 +109,10 @@ assert.equal(restrictionFor(elig("Offer only available to customers with solar p
 assert.equal(restrictionFor(elig("Offer only available to customers with solar panels."), "X", "Plan", home), "Homes with solar");
 assert.equal(restrictionFor(elig("Offer only available to customers with solar panels."), "X", "Plan", { hasSolar: true, currentRetailer: null }), null);
 assert.equal(restrictionFor(elig("This plan is available to residential customers. Other conditions apply."), "X", "Plan", home), null);
+// 21 Dec 2026: a wholesale-price plan was being picked as the cheapest plan for an average home.
+// Its own feed says it's restricted and carries a membership fee that isn't in the price.
+assert.equal(restrictionFor(elig("Restricted plan. Residential customers only. Must be a Sophisticated Investor or non-pensioner. No concession card or Centrelink. Income over $80k."), "X", "Wholesale plan", home), "Restricted plan: income and other conditions");
+assert.equal(restrictionFor({ ...blank, fees: [{ type: "MEMBERSHIP", term: "FIXED", amount: 264, rate: null, description: "Membership fee of $0.7213 per day equivalent to $22 per month to access wholesale price." }] }, "X", "Wholesale plan", home), "Paid membership: $264 a year on top");
+assert.equal(restrictionFor({ ...blank, fees: [{ type: "DISCONNECTION", term: "FIXED", amount: 15, rate: null, description: "Disconnection fee" }] }, "X", "Plan", home), null);
 
 console.log("plan extras ok");

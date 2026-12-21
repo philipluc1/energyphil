@@ -241,7 +241,8 @@ export function welcomeInputFromSession(session: Stripe.Checkout.Session, origin
     origin,
     customerName: md.customerName || null,
     planName: plan?.name ?? "Membership",
-    priceLabel: plan ? `$${(plan.priceCents / 100).toLocaleString("en-AU")} ${plan.cadenceLabel}` : "",
+    // 21 Dec 2026: the price they signed up at (a business pays the business price), not the home list price.
+    priceLabel: plan ? `$${((toNum(md.priceCents) || plan.priceCents) / 100).toLocaleString("en-AU")} ${plan.cadenceLabel}` : "",
     bestRetailer: KNOWN_RETAILERS.has(md.baselineRetailer ?? "") ? (md.baselineRetailer as string) : null,
     bestPlanName: md.baselinePlanName || null,
     yearlySaving,

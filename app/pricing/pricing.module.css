@@ -56,3 +56,8 @@
 .quiet { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0 4px; padding: 12px 14px; border-radius: 12px; background: #ecfdf5; color: #065f46; font-size: 0.95rem; line-height: 1.45; }
 .quiet b { color: #064e3b; }
 .quiet svg { flex: none; margin-top: 3px; }
+
+/* 21 Dec 2026: the door to the business membership from the home pricing page. */
+.bizNote { display: flex; gap: 8px; align-items: flex-start; justify-content: center; margin: 14px auto 0; max-width: 560px; font-size: 14.5px; line-height: 1.45; color: var(--grey); text-align: left; }
+.bizNote svg { flex: none; margin-top: 2px; }
+.bizNote a { font-weight: 800; color: var(--navy-accent-text, #22306e); text-decoration: underline; text-underline-offset: 3px; }

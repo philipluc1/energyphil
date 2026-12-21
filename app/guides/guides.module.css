@@ -1,0 +1,31 @@
+/* The guides (21 Dec 2026): one column of plain text, sized for reading on a phone. */
+.article { max-width: 46em; }
+.kicker { margin: 0 0 2px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--navy-accent-text, #2d3f9e); }
+.kicker a { color: inherit; }
+.h1 { font-size: clamp(30px, 5.2vw, 50px) !important; line-height: 1.05 !important; text-wrap: balance; }
+.answer { font-size: clamp(18px, 2.2vw, 21px) !important; line-height: 1.45 !important; color: var(--ink) !important; max-width: none !important; }
+.byline { margin: 0; font-size: 13.5px !important; line-height: 1.5; color: var(--grey); max-width: none !important; }
+.body { margin: 18px 0 26px; }
+.body h2 { margin: 26px 0 8px; font-size: 21px; font-weight: 900; letter-spacing: -0.01em; text-wrap: balance; }
+.body p, .body li { font-size: 16px; line-height: 1.65; color: var(--ink); }
+.body p { margin: 0 0 12px; }
+.body ul { margin: 0 0 12px; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.body a, .sources a, .more a { font-weight: 700; color: var(--navy-accent-text, #2d3f9e); text-decoration: underline; text-underline-offset: 3px; }
+.example { margin: 0 0 14px; padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); font-size: 15px; line-height: 1.6; }
+.example b { color: var(--ink); }
+.cta { margin: 0 0 26px; padding: 20px; border-radius: 18px; background: #fff7e8; border: 1.5px solid #f5a623; }
+.cta h2 { margin: 0 0 6px; font-size: 19px; font-weight: 900; }
+.cta p { margin: 0 0 14px; font-size: 15px; line-height: 1.55; }
+.ctaBtns { display: flex; flex-wrap: wrap; gap: 10px; }
+.primary { padding: 12px 20px; border-radius: 12px; background: #f5a623; color: #1c1403; font-weight: 900; text-decoration: none; }
+.ghost { padding: 12px 20px; border-radius: 12px; border: 1.5px solid #1e2a4a; color: #1e2a4a; font-weight: 800; text-decoration: none; }
+.sources { margin: 0 0 20px; }
+.sources h2 { margin: 0 0 8px; font-size: 17px; font-weight: 900; }
+.sources ul { margin: 0 0 8px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; line-height: 1.5; }
+.sources p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--grey); }
+.more { margin: 0 0 40px; font-size: 14.5px; line-height: 1.7; color: var(--grey); }
+.list { list-style: none; margin: 16px 0 40px; padding: 0; display: grid; gap: 12px; }
+.list li { padding: 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); }
+.list a { font-size: 18px; font-weight: 900; color: var(--ink); text-decoration: none; }
+.list a:hover { text-decoration: underline; }
+.list p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; color: var(--grey); }

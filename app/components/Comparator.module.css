@@ -1537,7 +1537,7 @@
 .navLink, .navLinkActive { font-size: 14px; padding: 8px 15px; border-radius: 999px; border-bottom: 0; transition: background 0.2s, color 0.2s; }
 .navLink:hover { background: rgba(255, 255, 255, 0.12); }
 .navLinkActive { background: #fff; color: #22306e; border-bottom: 0; }
-.navCta { flex-shrink: 0; padding: 11px 20px; border-radius: 999px; font-size: 14.5px; font-weight: 900; text-decoration: none; color: #1a1a1a; background: #fbbf24; box-shadow: 0 6px 20px rgba(245, 166, 35, 0.45); transition: transform 0.2s, box-shadow 0.2s; }
+.navCta { flex-shrink: 0; padding: 11px 20px; border-radius: 999px; font-size: 14.5px; font-weight: 900; text-decoration: none; color: #1a1a1a; background: var(--amber, #f5a623); box-shadow: 0 6px 20px rgba(245, 166, 35, 0.45); transition: transform 0.2s, box-shadow 0.2s; }
 .navCta:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(245, 166, 35, 0.55); }
 .navCtaOn { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55), 0 6px 20px rgba(245, 166, 35, 0.45); }
 @keyframes boltGlow { 0%, 100% { box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.18), 0 8px 22px rgba(245, 166, 35, 0.4); } 50% { box-shadow: 0 0 0 8px rgba(251, 191, 36, 0.1), 0 8px 30px rgba(245, 166, 35, 0.65); } }
@@ -1877,3 +1877,11 @@
 /* 14 Nov 2026: the plan count as one sentence. */
 .counterLine { margin: 16px 0 10px; padding: 12px 14px; border-radius: 12px; background: #eef1f8; font-size: 15px; line-height: 1.5; color: var(--ink); }
 .counterLine b { color: var(--navy); font-weight: 800; }
+
+/* 21 Dec 2026: Home | Business at the top of the check, and the plain label a business check
+   carries past the first screen. */
+.segSwitch { display: inline-flex; gap: 4px; margin: 12px 0 0; padding: 4px; border-radius: 999px; background: var(--track); }
+.segSwitch button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 14.5px; font-weight: 800; color: var(--grey); cursor: pointer; }
+.segSwitch button.segOn { background: var(--surface); color: var(--navy-accent-text); box-shadow: 0 1px 3px rgba(17, 24, 39, 0.14); cursor: default; }
+.segSwitch button:focus-visible { outline: 2px solid var(--navy-accent-text); outline-offset: 2px; }
+.bizTag { display: inline-flex; align-items: center; gap: 6px; margin: 14px 0 4px; padding: 5px 12px; border-radius: 999px; background: #fff3d6; color: #8a5300; font-size: 13px; font-weight: 900; }

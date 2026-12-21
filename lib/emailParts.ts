@@ -635,11 +635,14 @@ export function plusMorning(origin: string, url: string): string {
 export function joinCard(o: {
   url: string; special?: string | null; regular?: string | null; annual: string; perWeek: string; monthly?: string;
   times?: string | null; saving?: number | null; ticks: string[]; button?: string;
+  /** 21 Dec 2026: "Utilo Plus for Business" on a business result. */
+  name?: string;
 }): string {
+  const name = o.name ?? "Utilo Plus";
   return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 22px;border-collapse:separate;">
     <tr><td style="padding:24px 22px 22px;border-radius:18px;${keepBg(C.navy)}">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
-        <td><span style="display:inline-block;padding:4px 11px;border-radius:999px;background:${C.amber};color:${C.amberInk};font:800 11px ${F};letter-spacing:0.6px;text-transform:uppercase;">Utilo Plus</span></td>
+        <td><span style="display:inline-block;padding:4px 11px;border-radius:999px;background:${C.amber};color:${C.amberInk};font:800 11px ${F};letter-spacing:0.6px;text-transform:uppercase;">${name}</span></td>
         ${o.special ? `<td align="right"><span style="display:inline-block;padding:4px 11px;border-radius:999px;background:#e11d48;color:#ffffff;font:800 11px ${F};letter-spacing:0.5px;text-transform:uppercase;">${o.special}</span></td>` : ""}
       </tr></table>
       ${keepWhite(`
@@ -651,7 +654,7 @@ export function joinCard(o: {
       </table>
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:18px 0 0;"><tr>
         <td align="center" bgcolor="${C.amber}" style="border-radius:999px;background:${C.amber};">
-          <a href="${o.url}" style="display:block;padding:15px 22px;font:900 17px ${F};color:${C.amberInk};text-decoration:none;border-radius:999px;">${o.button ?? "Start Utilo Plus"} &rarr;</a>
+          <a href="${o.url}" style="display:block;padding:15px 22px;font:900 17px ${F};color:${C.amberInk};text-decoration:none;border-radius:999px;">${o.button ?? `Start ${name}`} &rarr;</a>
         </td>
       </tr></table>
       <div style="margin:10px 0 0;text-align:center;font:12.5px ${F};color:#9aa3c7;">Takes a minute. Your dashboard is set up from this check.</div>`)}

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Icon from "./Icon";
-import { PLUS_NAME } from "@/lib/pricingPlans";
+import { plusNameFor } from "@/lib/pricingPlans";
 import styles from "./planband.module.css";
 
 /** The Utilo Plus pitch: one flat navy band with a headline, what you get
@@ -30,7 +30,7 @@ export default function PlanBand({
     <>
     <section id={id} className={styles.band} data-motion="" data-stagger=":scope > div, :scope > ul > li, :scope > p">
       <div className={styles.head}>
-        <span className={styles.eyebrow}><Icon name="bolt" size={14} /> {PLUS_NAME}</span>
+        <span className={styles.eyebrow}><Icon name={business ? "store" : "bolt"} size={14} /> {plusNameFor(business ? "business" : "home")}</span>
         {/* Each sentence on its own line ("We keep checking." / "Every day."), so a short one never dangles. */}
         <h2>{title.split(/(?<=\.)\s+(?=\S)/).map((part, i) => <span key={i} className={styles.titleLine}>{part}</span>)}</h2>
         {intro && <p>{intro}</p>}
@@ -42,7 +42,7 @@ export default function PlanBand({
         <li><span className={`${styles.getIcon} ${styles.gDollar}`}><Icon name="dollar" size={20} /></span><b>Every plan checked, every day</b><span>Priced on your own bill, in dollars.</span></li>
         <li><span className={`${styles.getIcon} ${styles.gCheck}`}><Icon name="check" size={20} /></span><b>You stay in control</b><span>We prompt. You decide. Only emails that pay.</span></li>
         {business
-          ? <li><span className={`${styles.getIcon} ${styles.gHome}`}><Icon name="store" size={20} /></span><b>Made for small business</b><span>Business plans, priced on your bill.</span></li>
+          ? <li><span className={`${styles.getIcon} ${styles.gHome}`}><Icon name="store" size={20} /></span><b>Made for small business</b><span>Business electricity plans, priced on your bill.</span></li>
           : <li><span className={`${styles.getIcon} ${styles.gHome}`}><Icon name="home" size={20} /></span><b>One membership, every bill</b><span>Power and gas, one price.</span></li>}
       </ul>}
       {children && <div className={styles.step}>{children}</div>}

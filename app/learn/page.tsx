@@ -35,6 +35,9 @@ function buildCharts() {
     gaps.push({ network: d, vdo: VDO[d].annual, best: Math.round(best.total) });
     const cheapest = new Map<string, number>();
     for (const m of ranked) {
+      // 21 Dec 2026: a retailer's cheapest plan that anyone can have. A restricted plan (members only,
+      // or a wholesale-price plan with a membership fee) was putting one retailer far ahead in this chart.
+      if (m.restricted) continue;
       const r = m.plan[0];
       if (!cheapest.has(r)) cheapest.set(r, m.total);
     }

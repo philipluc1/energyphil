@@ -111,6 +111,9 @@ export default function PricingSection({
   // Dec 2026: the market count is about home plans; a business gets the plain line.
   const business = profile.segment === "business";
   const changes = business ? 0 : market.newOffers + market.priceChanges;
+  // 21 Dec 2026: a business is shown the business price, so "times the price" is worked out on it.
+  const seg = business ? ("business" as const) : ("home" as const);
+  const times = timesPrice(yearlySaving, seg);
 
   return (
     <PlanBand
@@ -121,8 +124,8 @@ export default function PricingSection({
             <span className={styles.liveDot} aria-hidden="true" /> Live{market.ready && changes > 0 ? ` · ${changes} offer changes in the last 30 days` : " · every plan re-checked each morning"}
           </span>
           {yearlySaving >= 20 && profile.referenceTotal !== null
-            ? <>The market can save you <b>${Math.round(yearlySaving).toLocaleString("en-AU")} a year</b> today{timesPrice(yearlySaving) ? <>: <b>{timesPrice(yearlySaving)} times</b> the yearly price</> : null}. We watch it for you as it moves.</>
-            : <>We watch the market for you as it moves, for {perWeekWords()}.</>}
+            ? <>The market can save {business ? "your business" : "you"} <b>${Math.round(yearlySaving).toLocaleString("en-AU")} a year</b> today{times ? <>: <b>{times} times</b> the yearly price</> : null}. We watch it for you as it moves.</>
+            : <>We watch the market for you as it moves, for {perWeekWords(seg)}.</>}
         </>
       }
       business={business}

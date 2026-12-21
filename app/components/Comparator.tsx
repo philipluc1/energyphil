@@ -104,10 +104,16 @@ import styles from "./Comparator.module.css";
 import { marketActivity } from "@/lib/marketActivity";
 import CountUp from "./CountUp";
 import LockedPreviews from "./LockedPreviews";
+import { BUSINESS_PLUS_NAME, yearlyPrice } from "@/lib/pricingPlans";
+import { GUARANTEE_LIVE, GUARANTEE_LINE } from "@/lib/guarantee";
 import SiteFooter from "./SiteFooter";
 
 const PLAN_COUNT = PLANS.length;
 const NO_PLANS: readonly PlanRow[] = [];
+/** "$45 a year, 87c a week", from the price list, for the offer beside the saving (20 Dec 2026). */
+// 21 Dec 2026: a home sees the home price, a business the business price.
+const HOME_YEAR_LINE = yearlyPrice("home").yearLine;
+const BUSINESS_YEAR_LINE = yearlyPrice("business").yearLine;
 
 function fmtCurrency(n: number): string {
   return "$" + n.toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -602,6 +608,9 @@ export default function Comparator() {
   const bizPlans = useBusinessPlans(isBiz);
   const planList: readonly PlanRow[] = isBiz ? bizPlans ?? NO_PLANS : PLANS;
   const bizLoading = isBiz && bizPlans === null;
+  // The Home | Business switch shows on the first screen of the check only: the bill-photo screen and the
+  // first page of the questions. (The typed-in path has its own "What are you checking?" tiles.)
+  const segSwitchOn = stage === "input" && !billFlag && (entry === "snap" || (entry === "wizard" && onePage && qp === qPages[0]));
   const bizKwh = parseFloat(bizKwhRaw);
   const bizShare = Math.min(1, Math.max(0, (parseFloat(bizPeakRaw) || BUSINESS_PEAK_SHARE * 100) / 100));
   const bizYearKwh = isBiz && bizPick === "typed" && bizKwh > 0 ? bizKwh : BUSINESS_AVG_KWH;
@@ -1420,6 +1429,27 @@ export default function Comparator() {
 
       <div className={styles.wrap}>
         {stage === "input" && <SourceBanner />}
+        {/* 21 Dec 2026 (Phil: the home and business checks looked the same): one switch at the top says
+            which check this is and swaps to the other. Past the first screen (a bill has been read, later
+            questions, the result) a business check carries a plain "Business check" label instead, so
+            nothing changes under the customer. */}
+        {segSwitchOn ? (
+          <div className={styles.segSwitch} role="group" aria-label="What are you checking?">
+            <button type="button" aria-pressed={!isBiz} className={!isBiz ? styles.segOn : undefined} onClick={() => { if (isBiz) setPropertyType("home"); }}>
+              <Icon name="home" size={16} /> Home
+            </button>
+            <button
+              type="button"
+              aria-pressed={isBiz}
+              className={isBiz ? styles.segOn : undefined}
+              onClick={() => { if (!isBiz) { setPropertyType("business"); if (entry === "wizard") pickBiz(bizPick); } }}
+            >
+              <Icon name="store" size={16} /> Business
+            </button>
+          </div>
+        ) : isBiz ? (
+          <span className={styles.bizTag}><Icon name="store" size={14} /> Business check</span>
+        ) : null}
         {billFlag && (
           <div className={s1.stop} role="status">
             {billFlag === "embedded" ? (
@@ -1496,11 +1526,14 @@ export default function Comparator() {
             )}
         {entry !== "snap" && (!onePage || qp === qPages[0]) && (
         <section className={`${styles.hero} ${onePage ? uc.heroSlim : ""}`}>
-          {!onePage && <span className={styles.residentialTag}>Victorian homes · NSW, SA, QLD coming</span>}
-          <h1>{entry === "read" ? "Here's what we read" : onePage ? "Check your power plan" : "Check your plan"}</h1>
+          {!onePage && <span className={styles.residentialTag}>{isBiz ? "Victorian small business" : "Victorian homes · NSW, SA, QLD coming"}</span>}
+          <h1>{entry === "read" ? "Here's what we read" : isBiz ? (onePage ? "Check your business power plan" : "Check your business plan") : onePage ? "Check your power plan" : "Check your plan"}</h1>
           <p className={styles.lede}>
             {entry === "read" ? (
               <>Have a quick look, then see your result.</>
+            ) : isBiz ? (
+              // The gas check is for homes. Business gas isn't checked yet, so a business goes to the waitlist.
+              <>{onePage ? null : "Or skip the questions: a photo of your bill does it all. "}Business gas isn&apos;t checked yet. <Link href="/business#biz-gas">Join the waitlist</Link>.</>
             ) : onePage ? (
               <>Gas instead? <Link href="/gas">Check gas</Link>.</>
             ) : (
@@ -1521,7 +1554,7 @@ export default function Comparator() {
         )}
         {entry === "snap" && (
           <>
-            <BillPhotoUpload variant="hero" onApply={handleBillExtracted}>
+            <BillPhotoUpload variant="hero" onApply={handleBillExtracted} business={isBiz}>
               {restored && (hadResult && networkKnown && (usageSource !== "bill" || usagePeak + usageShoulder + usageOffpeak + usageAnytime > 0) ? (
                 <button type="button" className={`${snap.otherBtn} ${snap.otherOn}`} onClick={() => { setEntry("wizard"); setStage("results"); scrollToTop(); }}>
                   See your last result <small>saved on this device</small>
@@ -1533,8 +1566,10 @@ export default function Comparator() {
               ))}
               {/* 2 Nov 2026: one card for "no photo": estimate, or type the numbers in. */}
               <div className={snap.otherCombo}>
-                <button type="button" className={snap.otherMain} onClick={() => { setUsageSource("estimate"); setInputStep(1); setEntry("wizard"); scrollToTop(); }}>
-                  <Icon name="home" size={18} /> No bill handy? <small>Estimate from a few questions</small>
+                {/* 21 Dec 2026: a business with no bill goes to the business usage page (a typical small business,
+                    or its own kWh), the same page the business page links to. The home questions don't price a business. */}
+                <button type="button" className={snap.otherMain} onClick={() => { if (isBiz) { pickBiz(bizPick); setQp(2); } else { setUsageSource("estimate"); setInputStep(1); } setEntry("wizard"); scrollToTop(); }}>
+                  <Icon name={isBiz ? "store" : "home"} size={18} /> No bill handy? <small>{isBiz ? "Start with your usage" : "Estimate from a few questions"}</small>
                 </button>
                 <button type="button" className={snap.otherSub} onClick={() => { setUsageSource("bill"); setInputStep(1); setEntry("wizard"); scrollToTop(); }}>
                   Or type in the numbers from your bill →
@@ -2024,7 +2059,6 @@ export default function Comparator() {
                     <BillPhotoUpload variant="strip" onApply={handleBillExtracted} stripTitle="Your business bill, read for you" stripSub="Power bill, photo or PDF. We fill in everything." />
                   </div>
                 )}
-                <button type="button" className={uc.homeLink} onClick={() => setPropertyType("home")}>Checking your home instead? Switch to home plans →</button>
               </div>
               ) : qp === 2 ? (
               <div className={uc.choose} role="radiogroup" aria-label="How to work out your usage">
@@ -2092,8 +2126,6 @@ export default function Comparator() {
                 <button type="button" className={uc.homeLink} onClick={() => { pickUsage("home"); goQ(3, "fwd"); }}>
                   {usagePick === "home" ? "Estimating from your home: tap Next for the questions" : "Not sure? Answer a few quick questions about your home →"}
                 </button>
-                {/* Dec 2026: businesses are compared too. */}
-                <button type="button" className={uc.homeLink} onClick={() => { setPropertyType("business"); pickBiz(bizPick); }}>Checking for a business? Switch to business plans →</button>
                 {usagePick !== "bill" && !showPay && !currentBillRaw && (
                   <button type="button" className={uc.homeLink} onClick={() => setShowPay(true)}>+ Add what you pay now (optional)</button>
                 )}
@@ -2655,10 +2687,20 @@ export default function Comparator() {
               )}
               {/* 14 Nov 2026 (Phil): the "Get your exact answer" photo card removed from the result; "Edit my details" goes back to it. */}
               {/* 14 Nov 2026 (Phil): the daily check sits above the result, short. */}
+              {/* 20 Dec 2026: the offer names the saving just found and the price in one line, for homes and
+                  businesses. The guarantee line shows once lib/guarantee.ts is switched on. */}
               {worthSwitching && free && !gated && (
                 <div className={`${ph.card} ${ph.above}`}>
                   <b className={ph.title}><Icon name="refresh" size={18} /> We check this every day, automatically, for you.</b>
-                  <span className={ph.sub}>Today&apos;s cheapest won&apos;t be next week&apos;s.</span>
+                  <span className={ph.sub}>
+                    {haveBill
+                      ? <>{isBiz ? "Your business is" : "You're"} paying about <b>${Math.round(yearlySave).toLocaleString("en-AU")} a year</b> too much today.</>
+                      : <>There&apos;s up to <b>${Math.round(yearlySave).toLocaleString("en-AU")} a year</b> to save today.</>}{" "}
+                    {isBiz
+                      ? <>{haveBill ? "Keep it from happening again with" : "We'll keep watching it for you with"} {BUSINESS_PLUS_NAME}: <b>{BUSINESS_YEAR_LINE}</b>.</>
+                      : <>{haveBill ? "Keep it from happening again for" : "We'll keep watching it for you for"} <b>{HOME_YEAR_LINE}</b>.</>}
+                  </span>
+                  {GUARANTEE_LIVE && <span className={ph.promise}><Icon name="check" size={15} /> {GUARANTEE_LINE}</span>}
                   <button type="button" className={ph.btn} onClick={joinScroll}>Keep this checked every day →</button>
                 </div>
               )}
@@ -3005,6 +3047,7 @@ export default function Comparator() {
                         }
                         cta={`See all ${matches.length} plans`}
                         onJoin={joinScroll}
+                        business={isBiz}
                       />
                     )}
                     {billAfterHidden && billMark}

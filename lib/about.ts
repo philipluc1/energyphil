@@ -8,11 +8,15 @@
 // and set photo to "/images/phil.jpg".
 
 export const ABOUT = {
-  founderName: "",          // e.g. "Phil Luc"
+  founderName: "Phil",      // first name only (20 Dec 2026); a full name works too, e.g. "Phil Luc"
   founderRole: "Founder",
-  photo: "",                // e.g. "/images/phil.jpg"
+  photo: "",                // e.g. "/images/phil.jpg". Left empty: the home page shows an initial instead.
   /** A few short paragraphs in your own words: why you built it, what you found. */
-  story: [] as string[],
+  story: [
+    "I spent years working in pricing strategy for energy retailers, so I know how confusing a power bill can be, and how easy it is to overpay without noticing.",
+    "I built Utilo to make it simple. Snap your bill, see where you stand in plain dollars, then set and forget with Utilo Plus, which keeps watching the market for you.",
+    "Utilo is independent. Retailers don't pay us a cent.",
+  ] as string[],
   businessName: "Utilo",    // registered business name (sole trader); legal name can be added, e.g. "Philip Luc trading as Utilo"
   abn: "73 133 514 035",
   location: "Point Cook, Victoria",

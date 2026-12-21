@@ -64,6 +64,12 @@
 .founderPhoto img { border-radius: 50%; }
 .story { margin: 0 0 10px; color: var(--grey); line-height: 1.6; }
 .sign { margin: 0; font-weight: 800; }
+/* 20 Dec 2026: the note sits under the first screen. No photo: an initial on navy, and a small label above the name. */
+.founderInitial { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #1E2A4A; color: var(--amber); font: 900 26px/1 "Archivo", sans-serif; }
+.founderKicker { margin: 0 0 6px; font: 500 12.5px/1.3 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--grey); }
+.founder .h2 { margin-bottom: 12px; }
+.founder .story { max-width: 44em; }
+.founder a { color: var(--navy-accent-text); font-weight: 700; }
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; gap: 26px; padding: 30px 0 24px; }
@@ -249,6 +255,12 @@
 .introLogo { height: clamp(64px, 13vw, 132px); width: 100%; display: flex; justify-content: center; }
 .introH1 { margin: clamp(22px, 4vh, 36px) 0 0; font: 900 clamp(26px, 4.2vw, 42px)/1.05 "Archivo", sans-serif; letter-spacing: -0.03em; color: #fff; }
 .introAccent { color: var(--amber); white-space: nowrap; }
+/* 20 Dec 2026: the line under the headline ($0 from retailers), and what happens to the photo, under the button. */
+.introSub { margin: 12px 0 0; max-width: 34em; font-size: clamp(15px, 2vw, 18px); line-height: 1.45; color: rgba(255, 255, 255, 0.88); text-wrap: balance; }
+.introSub b { color: var(--amber); font-weight: 800; white-space: nowrap; }
+.introPrivacy { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--grey); }
+.introPrivacy svg { flex: none; margin-top: 2px; color: var(--good); }
+.introPrivacy b { color: var(--ink); font-weight: 800; }
 .introCard { width: 100%; max-width: 480px; margin-top: clamp(22px, 4vh, 34px); padding: 22px; border-radius: 18px; background: #fff; color: var(--ink); text-align: left; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.55); }
 .introCard .primary { width: 100%; justify-content: center; border-radius: 12px; box-shadow: 0 10px 24px -14px rgba(245, 166, 35, 0.9); }
 .introCard .pcStart { margin-top: 18px; }
@@ -258,6 +270,7 @@
 .scrollCue span { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
   .introH1 { animation: introUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1.2s both; }
+  .introSub { animation: introUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1.35s both; }
   .introCard { animation: introUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1.5s both; }
   .scrollCue { animation: introUp 0.6s ease-out 2.6s both; }
   .scrollCue span { animation: cue 1.6s ease-in-out 3.2s infinite; }
@@ -292,3 +305,7 @@
 .liveRow b * { font: inherit; color: inherit; }
 /* Dec 2026: business electricity is live. */
 .introBiz { display: inline-block; margin-top: 6px; font-weight: 800; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+/* 20 Dec 2026: the business door as a full-width button in the intro card. */
+.introBizBtn { display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; width: 100%; min-height: 46px; margin-top: 10px; padding: 0 14px; border: 1.5px solid #cfd5e6; border-radius: 12px; background: #fff; color: var(--navy); font-weight: 800; font-size: 15px; text-decoration: none; }
+.introBizBtn:hover { border-color: var(--navy); }
+.introBizBtn svg { flex: none; }

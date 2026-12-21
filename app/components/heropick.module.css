@@ -5,8 +5,9 @@
 .whoText { display: flex; flex-direction: column; min-width: 0; }
 .whoText small { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #6b7280; }
 .whoText b { font-size: 1.15rem; font-weight: 800; line-height: 1.25; color: #131c57; overflow-wrap: anywhere; }
-.save { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #f9dd55; color: #131c57; font-size: 1.05rem; font-weight: 700; line-height: 1.3; text-align: center; }
-.save b { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.01em; }
+/* 20 Dec 2026: pale green with a green figure (was button-yellow), so it reads as the saving, not something to tap. */
+.save { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--good-bg, #e8f7ee); color: #131c57; font-size: 1.05rem; font-weight: 700; line-height: 1.3; text-align: center; }
+.save b { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.01em; color: var(--good, #15803d); }
 .rows { width: 100%; box-sizing: border-box; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
 .rows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 2px; border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
 .rows > div:last-child { border-bottom: 0; }

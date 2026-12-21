@@ -8,6 +8,7 @@ import { RETAILER_LINKS } from "./retailerLinks";
 import { WORTH_SWITCHING_PER_YEAR } from "./dataPolicy";
 import { REFERRAL_CREDIT_CENTS, REFERRAL_FRIEND_CENTS, referralDollars } from "./referralOffer";
 import { greet, keepBg, keepWhite, unsubscribe } from "./emailParts";
+import { plusNameFor } from "./pricingPlans";
 
 export interface WelcomeEmailInput {
   origin: string;
@@ -73,16 +74,18 @@ export function welcomeEmail(i: WelcomeEmailInput): { subject: string; title: st
   const name = firstName(i.customerName);
   const worth = i.yearlySaving !== null && i.yearlySaving >= WORTH_SWITCHING_PER_YEAR;
   const dash = `${i.origin}/account`;
+  // 21 Dec 2026: a business joined Utilo Plus for Business.
+  const plus = plusNameFor(i.business ? "business" : "home");
 
   const subject = worth
-    ? `Welcome to Utilo Plus${name ? `, ${name}` : ""}. Let's get that ${money(i.yearlySaving as number)} a year`
-    : `Welcome to Utilo Plus${name ? `, ${name}` : ""}. We're watching your plan now`;
+    ? `Welcome to ${plus}${name ? `, ${name}` : ""}. Let's get that ${money(i.yearlySaving as number)} a year`
+    : `Welcome to ${plus}${name ? `, ${name}` : ""}. We're watching your plan now`;
   const title = "Welcome aboard."; // the "Hi Sam," line right under it carries the name
 
   // The hero: what just happened, and the one thing to do now.
   const hero = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 22px;border-collapse:separate;">
     <tr><td style="padding:22px 22px 20px;border-radius:16px;${keepBg(NAVY)}">
-      <div style="display:inline-block;padding:3px 10px;border-radius:999px;background:${AMBER};color:#171305;font:800 11px ${F};letter-spacing:0.6px;text-transform:uppercase;">Utilo Plus &middot; ${esc(i.planName)}</div>
+      <div style="display:inline-block;padding:3px 10px;border-radius:999px;background:${AMBER};color:#171305;font:800 11px ${F};letter-spacing:0.6px;text-transform:uppercase;">${plus} &middot; ${esc(i.planName)}</div>
       ${keepWhite(`<div style="margin:12px 0 6px;font:800 24px/1.2 ${F};color:#ffffff;">You're in. We'll take it from here.</div>
       <div style="font:15px/1.55 ${F};color:#ffffff;opacity:0.82;">From tomorrow morning we re-price every plan against your ${i.business ? "business" : "home"}, every day, and email you only when switching saves ${money(WORTH_SWITCHING_PER_YEAR)} or more a year.</div>`)}
       <table role="presentation" cellspacing="0" cellpadding="0" style="margin:18px 0 0;"><tr><td style="border-radius:999px;background:${AMBER};">
@@ -155,7 +158,7 @@ export function welcomeEmail(i: WelcomeEmailInput): { subject: string; title: st
       Your plan: <strong style="color:#1a1a1a;">${esc(i.planName)}, ${esc(i.priceLabel)}</strong>. No lock-in: change or cancel any time from your dashboard.
     </p>
     <p style="margin:18px 0 0;font:15px/1.5 ${F};">Questions? Just reply to this email.<br>The Utilo team</p>
-    ${i.unsubscribeUrl ? unsubscribe(i.unsubscribeUrl, "You're getting this because you joined Utilo Plus. Your daily checks keep running while you're a member; this link stops the extra emails.") : ""}
+    ${i.unsubscribeUrl ? unsubscribe(i.unsubscribeUrl, `You're getting this because you joined ${plus}. Your daily checks keep running while you're a member; this link stops the extra emails.`) : ""}
   `;
 
   return { subject, title, html };

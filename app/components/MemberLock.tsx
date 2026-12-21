@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Icon from "./Icon";
-import { plusValue } from "@/lib/pricingPlans";
+import { yearlyPrice } from "@/lib/pricingPlans";
 import m from "./memberlock.module.css";
 
 /** "$45 a year, 87c a week. Cancel any time." From the price list, so it never drifts (12 Nov 2026: yearly only). */
-const v = plusValue();
-export const MEMBER_PRICE_LINE = `${v.yearLine}. Cancel any time.`;
+export const MEMBER_PRICE_LINE = `${yearlyPrice("home").yearLine}. Cancel any time.`;
+/** 21 Dec 2026: the same line at the business price, for a business result. */
+export const BUSINESS_PRICE_LINE = `${yearlyPrice("business").yearLine}. Cancel any time.`;
 
 // Shapes for the blurred placeholder rows (no real plan names are in the page).
 const BAR = [62, 48, 70, 55, 66, 44, 58, 50];
@@ -50,8 +51,11 @@ export default function MemberLock({
   cta,
   onJoin,
   startRank = 4,
+  business = false,
   children,
 }: {
+  /** A small business result: shows the business price. */
+  business?: boolean;
   variant: "list" | "panel";
   title: ReactNode;
   body: ReactNode;
@@ -98,7 +102,7 @@ export default function MemberLock({
         <button type="button" className={m.cta} onClick={onJoin}>
           {cta} <span aria-hidden="true">→</span>
         </button>
-        <small className={m.price2}>{MEMBER_PRICE_LINE}</small>
+        <small className={m.price2}>{business ? BUSINESS_PRICE_LINE : MEMBER_PRICE_LINE}</small>
       </div>
     </div>
   );

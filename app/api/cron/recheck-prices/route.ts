@@ -334,6 +334,7 @@ export async function GET(req: NextRequest) {
         yearly: ((previousBest! - best.bestTotal) * 365) / (lead.billing_days ?? 91),
         unsubscribeUrl: unsubUrl(origin, "lead", lead.id),
         name: lead.customer_name,
+        business: bizLeads.has(lead.id),
         prevYear: (previousBest! * 365) / (lead.billing_days ?? 91),
         newYear: (best.bestTotal * 365) / (lead.billing_days ?? 91),
       });
@@ -469,15 +470,18 @@ export async function GET(req: NextRequest) {
       // No "you're losing $X a week" emails to people already on a good deal.
       const yearly = rawYearly !== null && rawYearly >= 1 ? rawYearly : null;
       const unsub = unsubUrl(origin, "lead", lead.id);
+      // 21 Dec 2026: a business lead's emails quote the business price and link back to the business page.
+      const bizLead = bizLeads.has(lead.id);
       const e =
         step === 0
-          ? resultEmail({ origin, retailer: lead.best_retailer ?? "the cheapest plan", planName: lead.best_plan_name, yearly: yearly ?? 0, vsBill: false, unsubscribeUrl: unsub, sentLater: true, name: lead.customer_name })
+          ? resultEmail({ origin, retailer: lead.best_retailer ?? "the cheapest plan", planName: lead.best_plan_name, yearly: yearly ?? 0, vsBill: false, unsubscribeUrl: unsub, sentLater: true, name: lead.customer_name, business: bizLead })
           : step === 1
             ? followUpMembership({
                 origin, unsubscribeUrl: unsub, name: lead.customer_name, retailer: lead.best_retailer,
                 nowYear: lead.best_total != null && lead.estimated_saving != null && lead.billing_days ? ((lead.best_total + lead.estimated_saving) * 365) / lead.billing_days : null,
                 bestYear: lead.best_total != null && lead.billing_days ? (lead.best_total * 365) / lead.billing_days : null,
                 vsBill: lead.current_bill != null,
+                business: bizLead,
               })
             : followUpWeek({
                 origin, retailer: lead.best_retailer, planName: lead.best_plan_name, yearly, unsubscribeUrl: unsub,
@@ -486,6 +490,7 @@ export async function GET(req: NextRequest) {
                 bestYear: lead.best_total != null && lead.billing_days ? (lead.best_total * 365) / lead.billing_days : null,
                 vsBill: lead.current_bill != null,
                 name: lead.customer_name,
+                business: bizLead,
               });
       const sent = await sendEmail({ to: lead.email, subject: e.subject, title: e.title, html: e.html });
       if (sent) {
@@ -719,6 +724,7 @@ export async function GET(req: NextRequest) {
         const market = r.distributor ? marketActivity({ network: r.distributor as Distributor, days: 30 }) : null;
         const e = inviteFollowUp({
           origin,
+          business: bizLeads.has(r.id),
           name: r.customer_name,
           retailer: r.best_retailer,
           yearly,

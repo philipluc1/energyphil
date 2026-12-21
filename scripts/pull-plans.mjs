@@ -380,6 +380,54 @@ export function parsePlan(detail) {
 }
 
 /**
+ * 21 Dec 2026: why parsePlan can't price a plan, in a few words, or null when it can. The same
+ * checks as parsePlan, in the same order, so the two can't disagree (see the test). The daily
+ * log used to say only "N plans skipped (demand charges or no usable rates)"; on 19 Dec 2026
+ * that was more than half of every retailer's Victorian home plans, and nearly every
+ * time-of-use plan, with no way to see which shape of plan was being dropped.
+ */
+export function whyNotPriced(detail) {
+  const c = detail.electricityContract;
+  if (!c) return "no electricity contract";
+  const period = (c.tariffPeriod ?? [])[0];
+  if (!period) return "no tariff period";
+  const demandRate = parseDemand(c);
+  if (demandRate === undefined) return "a demand charge that isn't per kW per day or month";
+  if (demandRate === null && /\bdemand\b/i.test(String(detail.displayName ?? ""))) return "named a demand plan but no demand charge published";
+  if (num(period.dailySupplyCharges ?? period.dailySupplyCharge) === null) return `no single daily supply charge (supply type: ${period.dailySupplyChargeType ?? "not given"})`;
+  const block = period.rateBlockUType ?? (period.timeOfUseRates?.length ? "timeOfUseRates" : period.singleRate ? "singleRate" : null);
+  if (block === "singleRate") return firstRate(period.singleRate?.rates) === null ? "single rate with no unit price" : null;
+  if (block === "timeOfUseRates") {
+    const bands = (period.timeOfUseRates ?? []).map((t) => String(t.type ?? "no type").toUpperCase());
+    const hasPeak = (period.timeOfUseRates ?? []).some((t) => String(t.type ?? "").toUpperCase() === "PEAK" && firstRate(t.rates) !== null);
+    return hasPeak ? null : `time of use with no priced PEAK band (bands: ${[...new Set(bands)].sort().join("+") || "none"})`;
+  }
+  return `rate block "${block ?? "not given"}"`;
+}
+
+/** The outline of a plan's first tariff period for the log: its field names and types, with long lists cut to their first entry. */
+export function tariffOutline(detail, max = 900) {
+  const cut = (v, depth = 0) => {
+    if (Array.isArray(v)) return v.length ? [cut(v[0], depth + 1), ...(v.length > 1 ? [`(+${v.length - 1} more)`] : [])] : [];
+    if (v && typeof v === "object") return depth > 4 ? "{…}" : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cut(x, depth + 1)]));
+    return typeof v === "string" && v.length > 40 ? `${v.slice(0, 37)}…` : v;
+  };
+  const c = detail.electricityContract ?? {};
+  const out = JSON.stringify({ tariffPeriods: (c.tariffPeriod ?? []).length, first: cut((c.tariffPeriod ?? [])[0] ?? null), pricingModel: c.pricingModel ?? null, timeZone: c.timeZone ?? null });
+  return out.length > max ? `${out.slice(0, max - 1)}…` : out;
+}
+
+/** Why Victorian home plans were skipped today, across every retailer: reason -> how many, and one example of each. */
+const SKIP_REASONS = new Map();
+const SKIP_EXAMPLES = new Map();
+function noteSkip(detail, retailer, name) {
+  const why = whyNotPriced(detail) ?? "priced by whyNotPriced but not by parsePlan";
+  SKIP_REASONS.set(why, (SKIP_REASONS.get(why) ?? 0) + 1);
+  if (!SKIP_EXAMPLES.has(why)) SKIP_EXAMPLES.set(why, `${retailer} | ${name} | ${tariffOutline(detail)}`);
+  return why;
+}
+
+/**
  * The plan's demand charge as $ per kW per day (before GST): null when the
  * plan has none, undefined when it has one we can't convert (a kVA or
  * per-period charge, or a charge with no amount).
@@ -538,6 +586,8 @@ async function pullRetailer(cdrCode, orgName, log) {
   const biz = [];
   let skipped = 0;
   let bizSkipped = 0;
+  /** This retailer's skipped Victorian home plans, by reason. */
+  const whys = new Map();
   for (const p of plans) {
     await sleep(1000);
     let detail;
@@ -573,7 +623,7 @@ async function pullRetailer(cdrCode, orgName, log) {
     const vicNets = vicDistributors(detail.geography ? detail : p);
     if (!vicNets.length) continue;
     const rates = parsePlan(detail);
-    if (!rates) { skipped++; continue; }
+    if (!rates) { skipped++; const why = noteSkip(detail, brand, name); whys.set(why, (whys.get(why) ?? 0) + 1); continue; }
     if (detail.electricityContract?.isFixed === true) FIXED.add(`${brand}|${name}`);
     noteDates(brand, name, detail, p);
     const extras = parseExtras(detail);
@@ -583,6 +633,8 @@ async function pullRetailer(cdrCode, orgName, log) {
     }
   }
   if (plans.length) log(`  ${retailerName}: ${plans.length} VIC/NSW plans listed, ${rows.length} VIC home rows priced (${rows.filter((r) => r[6] !== null).length} time-of-use), ${skipped} VIC home plans skipped (demand charges or no usable rates); ${nsw.length} NSW rows; ${biz.length} VIC business rows (${bizSkipped} skipped)`);
+  // 21 Dec 2026: and why, so a plan shape we don't read yet shows up in the log by name.
+  if (whys.size) log(`    ${retailerName} skipped because: ${[...whys.entries()].sort((a, b) => b[1] - a[1]).map(([why, n]) => `${n} × ${why}`).join("; ")}`);
   NSW_ROWS.push(...nsw);
   BIZ_ROWS.push(...biz);
   return rows;
@@ -663,6 +715,16 @@ async function main() {
   const current = fs.readFileSync(PLANS_TS, "utf8");
   const prevCount = (current.match(/^export const PLANS: PlanRow\[\] = (\[.*\]);$/m) ?? [, "[]"])[1].split("],[").length;
   log(`\n${unique.length} plan rows from ${new Set(unique.map((r) => r[0])).size} retailers (previous file: ${prevCount}). ${failed} retailer(s) failed.`);
+  // 21 Dec 2026: every reason a Victorian home plan was left out today, most common first, with one
+  // example of each (the plan's first tariff period in outline), so the reader can be taught that shape.
+  if (SKIP_REASONS.size) {
+    const total = [...SKIP_REASONS.values()].reduce((t, n) => t + n, 0);
+    log(`\nVictorian home plans skipped today: ${total}, by reason:`);
+    for (const [why, n] of [...SKIP_REASONS.entries()].sort((a, b) => b[1] - a[1])) {
+      log(`  ${n} × ${why}`);
+      log(`      e.g. ${SKIP_EXAMPLES.get(why)}`);
+    }
+  }
 
   // Safety: never replace good data with a half-empty pull.
   if (unique.length < prevCount * 0.6) {

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cleanBillCheck } from "@/lib/billCheck";
 import { stripe } from "@/lib/stripeClient";
-import { TRIAL_DAYS, findPlan, fmtPrice, listPriceNow } from "@/lib/pricingPlans";
+import { BUSINESS_PLUS_NAME, PLUS_NAME, TRIAL_DAYS, findPlan, fmtPrice, listPriceFor } from "@/lib/pricingPlans";
 import { SRC_COOKIE, parseSource, sourceValue } from "@/lib/attribution";
 import { ensureFriendCoupon, referrerFor } from "@/lib/referrals";
 import { checkoutGuard } from "@/lib/membershipGuard";
@@ -58,6 +58,9 @@ export async function POST(req: NextRequest) {
   }
 
   const profile = body.profile ?? {};
+  // 21 Dec 2026: a small business pays the business price ($99 a year); a home pays the home price.
+  const segment = profile.segment === "business" ? ("business" as const) : ("home" as const);
+  const unitAmount = listPriceFor(plan.id, segment);
   // Stripe metadata values must be strings. This is the comparison the
   // customer subscribed from — stored so the (future) monitoring job knows
   // what to re-check and what to compare against.
@@ -98,7 +101,7 @@ export async function POST(req: NextRequest) {
     // The bill read in the check ends here: it becomes the first bar in their bill tracker.
     periodEnd: /^\d{4}-\d{2}-\d{2}$/.test(String(profile.periodEnd ?? "")) ? String(profile.periodEnd) : "",
     // Dec 2026: "business" for a small business (priced on business plans).
-    segment: profile.segment === "business" ? "business" : "home",
+    segment,
   };
 
   // Where they came from (partner, a member's referral, an ad), from the
@@ -124,7 +127,7 @@ export async function POST(req: NextRequest) {
   // Not for past members, and not with a friend's $7-off link (that discount applies straight away).
   const trial = TRIAL_DAYS > 0 && plan.mode === "subscription" && !guard.everMember && !discounts;
   if (trial) metadata.trial = String(TRIAL_DAYS);
-  metadata.priceCents = String(listPriceNow(plan.id));
+  metadata.priceCents = String(unitAmount);
   const trialEnds = new Date(Date.now() + TRIAL_DAYS * 86400000).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: "Australia/Melbourne" });
 
   const origin = req.nextUrl.origin;
@@ -143,12 +146,15 @@ export async function POST(req: NextRequest) {
           quantity: 1,
           price_data: {
             currency: plan.currency,
-            // New Year special until 1 Feb 2027, then the regular price (checked now, per checkout).
-            unit_amount: listPriceNow(plan.id),
+            // Homes: New Year special until 1 Feb 2027, then the regular price (checked now, per checkout).
+            // Business: the business price.
+            unit_amount: unitAmount,
             product_data: {
-              name: `Utilo Plus — ${plan.name}`,
+              name: `${segment === "business" ? BUSINESS_PLUS_NAME : PLUS_NAME} — ${plan.name}`,
               description:
-                "Your power and gas plans re-checked against your own bill every morning, a warning before your discount ends, and an email when switching saves $50 or more a year. Cancel any time.",
+                segment === "business"
+                  ? "Victoria's small business electricity plans re-checked against your own business bill every morning, a warning before your fixed price or discount ends, and an email when switching saves $50 or more a year. Cancel any time."
+                  : "Your power and gas plans re-checked against your own bill every morning, a warning before your discount ends, and an email when switching saves $50 or more a year. Cancel any time.",
             },
             ...(plan.mode === "subscription"
               ? { recurring: { interval: plan.interval!, interval_count: plan.intervalCount! } }
@@ -165,7 +171,7 @@ export async function POST(req: NextRequest) {
             custom_text: {
               submit: {
                 message: trial
-                  ? `Free until ${trialEnds}: nothing is charged today. Then ${fmtPrice(listPriceNow(plan.id))} a year, renewing every year until you cancel. Cancel before ${trialEnds} and you pay nothing. Cancel any time from your Utilo dashboard.`
+                  ? `Free until ${trialEnds}: nothing is charged today. Then ${fmtPrice(unitAmount)} a year, renewing every year until you cancel. Cancel before ${trialEnds} and you pay nothing. Cancel any time from your Utilo dashboard.`
                   : `Renews automatically every ${plan.intervalCount === 12 ? "year" : plan.intervalCount === 1 ? "month" : `${plan.intervalCount} months`} until you cancel. Cancel any time from your Utilo dashboard.`,
               },
             },
