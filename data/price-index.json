@@ -1718,7 +1718,7 @@
    "retailer": "1st Energy",
    "plan": "1st Emerald, Residential - Anytime",
    "vdo": 1748,
-   "plans": 133
+   "plans": 132
   },
   {
    "date": "2026-12-22",
@@ -1736,7 +1736,7 @@
    "retailer": "1st Energy",
    "plan": "1st Emerald, Residential - Anytime",
    "vdo": 1564,
-   "plans": 131
+   "plans": 130
   },
   {
    "date": "2026-12-22",
@@ -1754,7 +1754,7 @@
    "retailer": "Sumo",
    "plan": "Sumo Online Saver",
    "vdo": 1531,
-   "plans": 130
+   "plans": 131
   }
  ],
  "gasAbout": "Cheapest gas plan for a gas-heated home (45 GJ a year) on each gas network, and the middle plan of the market for the same use, $ a year incl. GST. Victoria has no default offer for gas.",
@@ -2791,7 +2791,7 @@
    "cheapest": 1439,
    "retailer": "Alinta Energy",
    "plan": "HomeDeal Connect Gas - Ausnet West",
-   "typical": 2070,
+   "typical": 2026,
    "plans": 154
   },
   {
@@ -2800,8 +2800,8 @@
    "cheapest": 1389,
    "retailer": "Alinta Energy",
    "plan": "HomeDeal Connect Gas - AGN North",
-   "typical": 2146,
-   "plans": 235
+   "typical": 2185,
+   "plans": 247
   },
   {
    "date": "2026-12-22",
