@@ -1710,6 +1710,51 @@
    "plan": "GloBird WHOLESAVE Residential (Flat Rate) - United Energy",
    "vdo": 1531,
    "plans": 127
+  },
+  {
+   "date": "2026-12-22",
+   "network": "AusNet Services",
+   "cheapest": 1359,
+   "retailer": "1st Energy",
+   "plan": "1st Emerald, Residential - Anytime",
+   "vdo": 1748,
+   "plans": 133
+  },
+  {
+   "date": "2026-12-22",
+   "network": "Citipower",
+   "cheapest": 1111,
+   "retailer": "Sumo",
+   "plan": "Sumo Online Saver",
+   "vdo": 1482,
+   "plans": 133
+  },
+  {
+   "date": "2026-12-22",
+   "network": "Jemena",
+   "cheapest": 1184,
+   "retailer": "1st Energy",
+   "plan": "1st Emerald, Residential - Anytime",
+   "vdo": 1564,
+   "plans": 131
+  },
+  {
+   "date": "2026-12-22",
+   "network": "Powercor",
+   "cheapest": 1236,
+   "retailer": "1st Energy",
+   "plan": "1st Emerald, Residential - Anytime",
+   "vdo": 1632,
+   "plans": 131
+  },
+  {
+   "date": "2026-12-22",
+   "network": "United Energy",
+   "cheapest": 1126,
+   "retailer": "Sumo",
+   "plan": "Sumo Online Saver",
+   "vdo": 1531,
+   "plans": 130
   }
  ],
  "gasAbout": "Cheapest gas plan for a gas-heated home (45 GJ a year) on each gas network, and the middle plan of the market for the same use, $ a year incl. GST. Victoria has no default offer for gas.",
@@ -2739,6 +2784,33 @@
    "plan": "HomeDeal Connect Gas - Multinet 1",
    "typical": 2113,
    "plans": 122
+  },
+  {
+   "date": "2026-12-22",
+   "zone": "AusNet Services",
+   "cheapest": 1439,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Ausnet West",
+   "typical": 2070,
+   "plans": 154
+  },
+  {
+   "date": "2026-12-22",
+   "zone": "Australian Gas Networks",
+   "cheapest": 1389,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - AGN North",
+   "typical": 2146,
+   "plans": 235
+  },
+  {
+   "date": "2026-12-22",
+   "zone": "Multinet",
+   "cheapest": 1442,
+   "retailer": "Alinta Energy",
+   "plan": "HomeDeal Connect Gas - Multinet 1",
+   "typical": 2106,
+   "plans": 131
   }
  ]
 }
